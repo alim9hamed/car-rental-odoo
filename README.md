@@ -206,7 +206,7 @@ Every developer is responsible for keeping their branch clean, following the com
 ## Project Structure
 
 ```text
-car_rental_management/
+car_rental/
 ├── __init__.py
 ├── __manifest__.py                  # depends: base, contacts, fleet (no account in Phase 1)
 │
@@ -255,7 +255,7 @@ car_rental_management/
 │
 ├── wizard/
 │   ├── __init__.py
-│   ├── return_car_wizard.py         # Dev 4 - car.rental.return.wizard
+│   ├── car_wizard.py         # Dev 4 - car.rental.return.wizard
 │   ├── cancel_wizard.py             # Dev 4 - car.rental.cancel.wizard
 │   ├── confirm_wizard.py            # Dev 2 - car.rental.confirm.wizard
 │   └── swap_wizard.py               # Dev 8 - car.rental.swap.wizard
