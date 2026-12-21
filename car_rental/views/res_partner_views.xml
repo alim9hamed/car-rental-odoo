@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_partner_form_inherit_rental"
+            model="ir.ui.view">
+
+        <field name="name">res.partner.form.inherit.rental</field>
+        <field name="model">res.partner</field>
+
+        <!-- Inherit the existing Contacts Form -->
+        <field name="inherit_id" ref="base.view_partner_form"/>
+
+        <field name="arch" type="xml">
+
+            <!-- Add Rental Customer Checkbox -->
+            <!-- Rental Information Section -->
+<xpath expr="//sheet/notebook" position="before">
+
+    <group string="Rental Information">
+        <field name="is_rental_customer"
+               string="Rental Customer"/>
+    </group>
+
+</xpath>
+            <!-- Add Rental Contracts and Documents Tabs -->
+            <xpath expr="//notebook" position="inside">
+
+                <!-- Rental Contracts -->
+                <page string="Rental Contracts"
+                      invisible="not is_rental_customer">
+
+                    <field name="rental_contract_ids"/>
+
+                </page>
+
+                <!-- Rental Documents -->
+                <page string="Rental Documents"
+                      invisible="not is_rental_customer">
+
+                    <field name="rental_document_ids"/>
+
+                </page>
+
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

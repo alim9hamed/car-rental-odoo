@@ -27,7 +27,7 @@
         "data/contract_sequence.xml",
         'data/payment_sequence.xml',
         # "data/maintenance_sequence.xml",
-        # "views/res_partner_views.xml",
+         "views/res_partner_views.xml",
         # "views/car_views.xml",
         # "views/contract_views.xml",
         # "views/maintenance_views.xml",
