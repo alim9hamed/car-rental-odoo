@@ -1,5 +1,5 @@
 {
-    'name': "car_rental",
+    'name': "Car Rental Managment",
 
     'summary': "Manage car rentals, contracts, maintenance, and payments",
 
@@ -17,14 +17,15 @@
     'version': '17.0.1.0.0',
 
     # any module necessary for this one to work correctly
-    'depends': ['base'],
+    'depends': ['base','contacts'],
 
     # always loaded
     'data': [
         # 'security/ir.model.access.csv',
         "security/ir.model.access.csv",
         # "data/car_sequence.xml",
-        # "data/contract_sequence.xml",
+        "data/contract_sequence.xml",
+        'data/payment_sequence.xml',
         # "data/maintenance_sequence.xml",
         # "views/res_partner_views.xml",
         # "views/car_views.xml",
@@ -32,7 +33,7 @@
         # "views/maintenance_views.xml",
         # "views/payment_views.xml",
         # "views/payment_method_views.xml",
-        # "views/menu.xml",
+        "views/menu.xml",
         # "reports/contract_report.xml",
         # 'views/templates.xml',
     ],

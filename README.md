@@ -202,3 +202,72 @@ git branch -d feature/CRM-12-customer-model
 **One Jira Task = One Feature Branch = One Pull Request**
 
 Every developer is responsible for keeping their branch clean, following the commit convention, and submitting reviewable Pull Requests.
+
+## Project Structure
+
+```text
+car_rental_management/
+├── __init__.py
+├── __manifest__.py                  # depends: base, contacts, fleet (no account in Phase 1)
+│
+├── models/
+│   ├── __init__.py
+│   ├── res_partner.py               # Dev 2 - inherits res.partner
+│   ├── customer_document.py         # Dev 2 - car.rental.customer.document
+│   ├── car.py                       # Dev 3 - inherits fleet.vehicle
+│   ├── contract.py                  # Dev 4 - car.rental.contract (_name)
+│   ├── contract_vehicle_line.py     # Dev 5 - car.rental.contract.vehicle.line
+│   ├── availability.py              # Dev 5 - car.rental.availability (AbstractModel)
+│   ├── contract_pricing.py          # Dev 6 - inherits contract (pricing fields)
+│   ├── res_company.py               # Dev 6 - rental_tax_rate (after OP-05)
+│   ├── res_config_settings.py       # Dev 6 - tax rate setting
+│   ├── payment.py                   # Dev 7 - car.rental.payment
+│   ├── payment_method.py            # Dev 7 - payment methods
+│   ├── deposit_deduction.py         # Dev 7 - car.rental.deposit.deduction
+│   ├── deposit_settlement.py        # Dev 7 - car.rental.deposit.settlement (pending OP-03)
+│   ├── contract_finance.py          # Dev 7 - inherits contract (payment/deposit fields)
+│   ├── maintenance.py               # Dev 8 - inherits fleet.vehicle.log.services
+│   └── vehicle_swap.py              # Dev 8 - car.rental.vehicle.swap
+│
+├── security/
+│   ├── ir.model.access.csv          # Dev 1 - access rights (ACL)
+│   ├── security.xml                 # Dev 1 - user groups
+│   └── ir_rule.xml                  # Dev 1 - record rules
+│
+├── data/
+│   ├── car_sequence.xml
+│   ├── contract_sequence.xml        # Dev 1
+│   ├── payment_sequence.xml         # Dev 1
+│   └── maintenance_sequence.xml     # optional: only if no native reference exists
+│
+├── views/
+│   ├── menu.xml                     # Dev 1
+│   ├── res_partner_views.xml        # Dev 2
+│   ├── customer_document_views.xml  # Dev 2
+│   ├── car_views.xml                # Dev 3
+│   ├── contract_views.xml           # Dev 4
+│   ├── contract_finance_views.xml   # Dev 7
+│   ├── maintenance_views.xml        # Dev 8
+│   ├── payment_views.xml            # Dev 7
+│   ├── payment_method_views.xml     # Dev 7
+│   ├── deposit_views.xml            # Dev 7
+│   └── report_views.xml             # Shared
+│
+├── wizard/
+│   ├── __init__.py
+│   ├── return_car_wizard.py         # Dev 4 - car.rental.return.wizard
+│   ├── cancel_wizard.py             # Dev 4 - car.rental.cancel.wizard
+│   ├── confirm_wizard.py            # Dev 2 - car.rental.confirm.wizard
+│   └── swap_wizard.py               # Dev 8 - car.rental.swap.wizard
+│
+├── reports/
+│   └── contract_report.xml          # optional: printable contract
+│
+└── tests/
+    ├── __init__.py
+    ├── test_availability.py
+    ├── test_contract_lifecycle.py
+    ├── test_pricing.py
+    ├── test_payments.py
+    └── test_swap.py
+```
