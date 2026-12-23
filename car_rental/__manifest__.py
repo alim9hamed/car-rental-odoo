@@ -17,18 +17,18 @@
     'version': '17.0.1.0.0',
 
     # any module necessary for this one to work correctly
-    'depends': ['base','contacts'],
+    'depends': ['base','contacts','fleet'],
 
     # always loaded
     'data': [
         # 'security/ir.model.access.csv',
         "security/ir.model.access.csv",
-        # "data/car_sequence.xml",
+        "data/car_sequence.xml",
         "data/contract_sequence.xml",
         'data/payment_sequence.xml',
         # "data/maintenance_sequence.xml",
          "views/res_partner_views.xml",
-        # "views/car_views.xml",
+        "views/car_views.xml",
         # "views/contract_views.xml",
         # "views/maintenance_views.xml",
         # "views/payment_views.xml",

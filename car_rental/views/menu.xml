@@ -4,4 +4,5 @@
     <menuitem id="menu_car_rental_root" name="Car Rental" sequence="15" />
 
     <menuitem id="menu_car_rental_home" name="Home" parent="menu_car_rental_root" action="contacts.action_contacts" sequence="10" />
+    <menuitem id="menu_rental_vehicle" name="Vehicles" parent="menu_car_rental_root" action="action_rental_vehicle" sequence="10"/>
 </odoo>
