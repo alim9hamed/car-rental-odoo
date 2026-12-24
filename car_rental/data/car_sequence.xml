@@ -2,7 +2,7 @@
     <record id="seq_car_rental_car" model="ir.sequence">
         <field name="name">Rental Car</field>
         <field name="code">car.rental.car</field>
-        <field name="prefix">CAR/</field>
+        <field name="prefix">CAR/%(year)s</field>
         <field name="padding">4</field>
     </record>
 </odoo>
