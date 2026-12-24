@@ -17,7 +17,7 @@
     'version': '17.0.1.0.0',
 
     # any module necessary for this one to work correctly
-    'depends': ['base','contacts','fleet'],
+    'depends': ['base','contacts','fleet','mail'],
 
     # always loaded
     'data': [
@@ -28,10 +28,10 @@
         'data/payment_sequence.xml',
         # "data/maintenance_sequence.xml",
         "views/menu.xml",
+        "views/contract_views.xml",
         "views/res_partner_views.xml",
         "views/customer_document_views.xml",
         "views/car_views.xml",
-        # "views/contract_views.xml",
         # "views/maintenance_views.xml",
         # "views/payment_views.xml",
         # "views/payment_method_views.xml",
