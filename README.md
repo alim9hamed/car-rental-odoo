@@ -213,7 +213,7 @@ car_rental/
 ├── models/
 │   ├── __init__.py
 │   ├── res_partner.py               # Dev 2 - inherits res.partner
-│   ├── customer_document.py         # Dev 2 - car.rental.customer.document
+│   ├── document.py         # Dev 2 - car.rental.customer.document
 │   ├── car.py                       # Dev 3 - inherits fleet.vehicle
 │   ├── contract.py                  # Dev 4 - car.rental.contract (_name)
 │   ├── contract_vehicle_line.py     # Dev 5 - car.rental.contract.vehicle.line

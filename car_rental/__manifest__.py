@@ -21,7 +21,7 @@
 
     # always loaded
     'data': [
-        # 'security/ir.model.access.csv',
+        # "security/security.xml",
         "security/ir.model.access.csv",
         # "data/car_sequence.xml",
         "data/contract_sequence.xml",

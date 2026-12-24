@@ -1,7 +1,7 @@
 from odoo import models, fields
 
 
-class CarRentalContract(models.Model):
+class Contract(models.Model):
     _name = 'car.rental.contract'
     _description = 'Car Rental Contract'
 

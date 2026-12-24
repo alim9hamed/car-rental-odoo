@@ -1,4 +1,8 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_car,car,model_car_rental_car,,1,1,1,1
-access_contract,contract,model_car_rental_contract,,1,1,1,1
-access_documents,documents,model_car_rental_customer_document,,1,1,1,1
+access_car_rental_car_user,car.rental.car user,model_car_rental_car,base.group_user,1,1,1,1
+access_car_rental_contract_user,car.rental.contract user,model_car_rental_contract,base.group_user,1,1,1,1
+access_car_rental_customer_document_user,car.rental.customer.document user,model_car_rental_customer_document,base.group_user,1,1,1,1
+access_car_rental_maintenance_user,car.rental.maintenance user,model_car_rental_maintenance,base.group_user,1,1,1,1
+access_car_rental_payment_user,car.rental.payment user,model_car_rental_payment,base.group_user,1,1,1,1
+access_car_rental_payment_method_user,car.rental.payment.method user,model_car_rental_payment_method,base.group_user,1,1,1,1
+
