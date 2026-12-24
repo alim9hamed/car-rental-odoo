@@ -124,7 +124,7 @@
     </record>
     <menuitem 
         id="menu_customer_documents"
-        name="Customer Documents"
+        name="Documents"
         parent="menu_car_rental_tenant"
         action="action_customer_documents"
         sequence="30"/>

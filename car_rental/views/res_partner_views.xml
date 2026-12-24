@@ -49,6 +49,6 @@
         id="menu_car_rental_tenant1"
         name="Tenant" parent="menu_car_rental_tenant"
         action="contacts.action_contacts"
-        sequence="20" />
+        sequence="40" />
 
 </odoo>
