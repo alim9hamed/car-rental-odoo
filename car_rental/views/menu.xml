@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <menuitem id="menu_car_rental_root" name="Car Rental" sequence="15" />
-
-    <menuitem id="menu_car_rental_home" name="Home" parent="menu_car_rental_root" action="contacts.action_contacts" sequence="10" />
+    <menuitem id="menu_car_rental_root" name="Car Rental" sequence="10" />
+    <menuitem id="menu_car_rental_home" name="Home" parent="menu_car_rental_root" action="contacts.action_contacts" sequence="20" />
+    <menuitem id="menu_customer_documents" name="Customer Documents" parent="menu_car_rental_root" action="action_customer_documents" sequence="30"/>
 </odoo>

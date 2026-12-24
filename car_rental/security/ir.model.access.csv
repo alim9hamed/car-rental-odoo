@@ -5,4 +5,3 @@ access_car_rental_customer_document_user,car.rental.customer.document user,model
 access_car_rental_maintenance_user,car.rental.maintenance user,model_car_rental_maintenance,base.group_user,1,1,1,1
 access_car_rental_payment_user,car.rental.payment user,model_car_rental_payment,base.group_user,1,1,1,1
 access_car_rental_payment_method_user,car.rental.payment.method user,model_car_rental_payment_method,base.group_user,1,1,1,1
-
