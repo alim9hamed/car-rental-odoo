@@ -41,5 +41,14 @@
 
         </field>
     </record>
+    <record id="base.action_partner_form" model="ir.actions.act_window">
+        <field name="view_mode">tree,kanban,form</field>
+        <field name="view_ids" eval="[(5, 0, 0)]"/>
+    </record>
+    <menuitem 
+        id="menu_car_rental_tenant1"
+        name="Tenant" parent="menu_car_rental_tenant"
+        action="contacts.action_contacts"
+        sequence="20" />
 
 </odoo>

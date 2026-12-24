@@ -2,6 +2,6 @@
 <odoo>
 
     <menuitem id="menu_car_rental_root" name="Car Rental" sequence="10" />
-    <menuitem id="menu_car_rental_home" name="Tenant" parent="menu_car_rental_root" action="contacts.action_contacts" sequence="20" />
-    <menuitem id="menu_customer_documents" name="Customer Documents" parent="menu_car_rental_root" action="action_customer_documents" sequence="30"/>
+    <menuitem id="menu_car_rental_tenant" name="Tenant" parent="menu_car_rental_root" action="contacts.action_contacts" sequence="20" />
+    
 </odoo>
