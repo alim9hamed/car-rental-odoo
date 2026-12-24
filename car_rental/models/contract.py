@@ -9,3 +9,7 @@ class Contract(models.Model):
         'res.partner',
         string='Customer'
     )
+    car_id = fields.Many2one(
+        'fleet.vehicle',
+        string='Vehicle'
+    )

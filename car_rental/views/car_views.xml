@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="car_rental_view_form" model="ir.ui.view">
+        <field name="name">car.rental.form</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_view_form"/>
+        <field name="arch" type="xml">
+            <!-- Header -->
+            <xpath expr="//header/button[@name='action_accept_driver_change']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//header/field[@name='state_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//header" position="inside">
+                <field name="rental_state"
+                       widget="statusbar"
+                       statusbar_visible="available,reserved,rented,maintenance,out_of_service"
+                       invisible="not is_rental_vehicle"/>
+            </xpath>
+
+            <!-- Stat buttons -->
+            <xpath expr="//button[@name='open_assignation_logs']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//button[@name='return_action_to_open' and @icon='fa-book']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//button[@name='return_action_to_open' and @icon='fa-tachometer']" position="attributes">
+                <attribute name="invisible">0</attribute>
+            </xpath>
+
+            <!-- Hide Tags in title -->
+            <xpath expr="//label[@for='tag_ids']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='tag_ids']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- Hide entire Driver group (not in Phase 1 requirements) -->
+            <xpath expr="//group[@col='2']/group[field[@name='driver_id']]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- Hide fields in Vehicle group not mentioned in BRD/PRD -->
+            <xpath expr="//field[@name='category_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_date']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='acquisition_date']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='write_off_date']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//label[@for='odometer']" position="attributes">
+                <attribute name="invisible">0</attribute>
+            </xpath>
+            <xpath expr="//div[field[@name='odometer']]" position="attributes">
+                <attribute name="invisible">0</attribute>
+            </xpath>
+            <xpath expr="//field[@name='manager_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='location']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='vehicle_properties']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- Rental section -->
+            <xpath expr="//group[@col='2']" position="after">
+                <group string="Rental">
+                    <group>
+                        <field name="rental_ref"/>
+                        <field name="is_rental_vehicle"/>
+                        <label for="daily_rental_rate" invisible="not is_rental_vehicle"/>
+                        <div class="o_row o_hr_narrow_field" invisible="not is_rental_vehicle">
+                            <field name="daily_rental_rate" widget="float"/>
+                            <field name="currency_id" readonly="1" options="{'no_open': True}"/>
+                        </div>
+                    </group>
+                    <group invisible="not is_rental_vehicle">
+                        <field name="rental_state"/>
+                        <field name="out_of_service"/>
+                    </group>
+                </group>
+            </xpath>
+
+            <!-- Hide Tax Info tab (Fiscality & Fleet Purchase/Leasing Contract) -->
+            <xpath expr="//page[@name='page_tax_info']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- Keep model_year, transmission, color, seats, fuel_type; hide unused Model/Engine fields -->
+            <xpath expr="//field[@name='seats']" position="attributes">
+                <attribute name="invisible">0</attribute>
+            </xpath>
+            <xpath expr="//group[field[@name='fuel_type']]" position="attributes">
+                <attribute name="invisible">0</attribute>
+            </xpath>
+            <xpath expr="//field[@name='doors']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='trailer_hook']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='frame_type']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//label[@for='frame_size']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//div[field[@name='frame_size']]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='electric_assistance']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='horsepower']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//label[@for='power']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//div[field[@name='power']]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//label[@for='co2']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//div[@name='co2']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='co2_standard']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- Notebook pages -->
+            <xpath expr="//notebook" position="inside">
+                <page string="Rental History" name="rental_history">
+                    <field name="contract_ids" readonly="1">
+                        <tree>
+                            <field name="customer_id"/>
+                        </tree>
+                    </field>
+                </page>
+                <page string="Maintenance History" name="rental_maintenance">
+                    <field name="log_services" readonly="1">
+                        <tree>
+                            <field name="date"/>
+                            <field name="service_type_id"/>
+                            <field name="amount"/>
+                            <field name="state"/>
+                        </tree>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="car_rental_view_tree" model="ir.ui.view">
+        <field name="name">car.rental.tree</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='license_plate']" position="before">
+                <field name="rental_ref"/>
+            </xpath>
+            <xpath expr="//field[@name='model_id']" position="after">
+                <field name="currency_id" column_invisible="1"/>
+                <field name="daily_rental_rate"/>
+                <field name="rental_state" widget="badge"/>
+            </xpath>
+            <xpath expr="//field[@name='license_plate']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='category_id']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='manager_id']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='driver_id']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='future_driver_id']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='co2']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='acquisition_date']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='tag_ids']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='state_id']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='vehicle_properties']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='contract_state']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="car_rental_view_kanban" model="ir.ui.view">
+        <field name="name">car.rental.kanban</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_view_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//templates" position="before">
+                <field name="is_rental_vehicle"/>
+                <field name="currency_id"/>
+            </xpath>
+            <xpath expr="//div[hasclass('o_kanban_tags_section')]" position="after">
+                <div t-if="record.is_rental_vehicle.raw_value">
+                    <field name="rental_ref"/>
+                    -
+                    <field name="daily_rental_rate"/>
+                    -
+                    <field name="rental_state"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="car_rental_view_search" model="ir.ui.view">
+        <field name="name">car.rental.search</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='inactive']" position="before">
+                <filter name="rental_available"
+                        string="Available for Rent"
+                        domain="[('is_rental_vehicle', '=', True), ('is_available', '=', True), ('out_of_service', '=', False)]"/>
+                <separator/>
+            </xpath>
+            <xpath expr="//filter[@name='groupby_status']" position="after">
+                <filter name="groupby_rental_state"
+                        string="Rental Status"
+                        context="{'group_by': 'rental_state'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_rental_vehicle" model="ir.actions.act_window">
+        <field name="name">Rental Vehicles</field>
+        <field name="res_model">fleet.vehicle</field>
+        <field name="view_mode">tree,form,kanban</field>
+        <field name="domain">[('is_rental_vehicle', '=', True)]</field>
+        <field name="context">{'default_is_rental_vehicle': True, 'search_default_rental_available': 1}</field>
+    </record>
+</odoo>
