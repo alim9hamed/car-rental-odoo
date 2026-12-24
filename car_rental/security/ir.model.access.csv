@@ -1,15 +1,8 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_car_agent,car.agent,model_car_rental_car,group_agent,1,0,0,0
-access_contract_agent,contract.agent,model_car_rental_contract,group_agent,1,1,1,0
-access_documents_agent,document.agent,model_car_rental_customer_document,group_agent,1,1,1,0
-access_car_officer,car.officer,model_car_rental_car,group_officer,1,1,1,1
-access_maintenance_officer,maintenance.officer,model_car_rental_maintenance,group_officer,1,1,1,1
-access_rental_cashier,rental.cashier,model_car_rental_payment,group_rental_cashier,1,1,1,0
-access_rental_manager,rental.manager,model_car_rental_contract,group_rental_manager,1,1,1,1
-access_identity_reviewer,identity.reviewer,model_car_rental_customer_document,group_identity_reviewer,1,1,0,0
-access_car_admin,car.admin,model_car_rental_car,group_rental_admin,1,1,1,1
-access_contract_admin,contract.admin,model_car_rental_contract,group_rental_admin,1,1,1,1
-access_payment_admin,payment.admin,model_car_rental_payment,group_rental_admin,1,1,1,1
-access_document_admin,document.admin,model_car_rental_customer_document,group_rental_admin,1,1,1,1
-access_maintenance_admin,maintenance.admin,model_car_rental_maintenance,group_rental_admin,1,1,1,1
+access_car_rental_car_user,car.rental.car user,model_car_rental_car,base.group_user,1,1,1,1
+access_car_rental_contract_user,car.rental.contract user,model_car_rental_contract,base.group_user,1,1,1,1
+access_car_rental_customer_document_user,car.rental.customer.document user,model_car_rental_customer_document,base.group_user,1,1,1,1
+access_car_rental_maintenance_user,car.rental.maintenance user,model_car_rental_maintenance,base.group_user,1,1,1,1
+access_car_rental_payment_user,car.rental.payment user,model_car_rental_payment,base.group_user,1,1,1,1
+access_car_rental_payment_method_user,car.rental.payment.method user,model_car_rental_payment_method,base.group_user,1,1,1,1
 
