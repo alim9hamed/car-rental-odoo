@@ -17,7 +17,7 @@ class ResPartner(models.Model):
     )
 
     rental_document_ids = fields.One2many(
-        'car_rental.customer.document',
+        'car_rental.document',
         'partner_id',
         string='Rental Documents'
     )
