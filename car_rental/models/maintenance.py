@@ -1,4 +1,4 @@
 from odoo import models, fields, api
 
-class Car(models.Model):
+class Maintenace(models.Model):
     _name = 'car_rental.maintenance' 
