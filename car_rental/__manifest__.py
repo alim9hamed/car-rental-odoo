@@ -7,8 +7,8 @@
         Long description of module's purpose
     """,
 
-    'author': "My Company",
-    'website': "https://www.yourcompany.com",
+    'author': "ARABIA",
+    # 'website': "https://www.yourcompany.com",
 
     # Categories can be used to filter modules in modules listing
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
@@ -27,6 +27,7 @@
         "data/contract_sequence.xml",
         'data/payment_sequence.xml',
         # "data/maintenance_sequence.xml",
+        "views/menu.xml",
         "views/res_partner_views.xml",
         "views/customer_document_views.xml",
         "views/car_views.xml",
@@ -34,7 +35,6 @@
         # "views/maintenance_views.xml",
         # "views/payment_views.xml",
         # "views/payment_method_views.xml",
-        "views/menu.xml",
         # "reports/contract_report.xml",
         # 'views/templates.xml',
     ],
