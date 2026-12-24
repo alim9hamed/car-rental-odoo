@@ -3,7 +3,7 @@ from odoo.exceptions import UserError, ValidationError
 
 
 class Payment(models.Model):
-    _name = 'car.rental.payment'
+    _name = 'car_rental.payment'
     _description = 'Car Rental Payment'
     _order = 'payment_date desc'
 
@@ -17,7 +17,7 @@ class Payment(models.Model):
     )
 
     contract_id = fields.Many2one(
-        'car.rental.contract',
+        'car_rental.contract',
         string='Contract',
         required=True,
         ondelete='restrict'
