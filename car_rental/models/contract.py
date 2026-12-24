@@ -3,7 +3,7 @@ from odoo.exceptions import ValidationError
 
 
 class Contract(models.Model):
-    _name = "car.rental.contract"
+    _name = "car_rental.contract"
     _description = "Car Contract & Agreement"
     _inherit = ["mail.thread", "mail.activity.mixin"]
 

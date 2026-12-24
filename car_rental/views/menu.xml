@@ -1,7 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <menuitem id="menu_car_rental_root" name="Car Rental" sequence="10" />
-    <menuitem id="menu_car_rental_tenant" name="Tenant" parent="menu_car_rental_root" action="contacts.action_contacts" sequence="20" />
-    <menuitem id="menu_rental_vehicle" name="Vehicles" parent="menu_car_rental_root" action="action_rental_vehicle" sequence="30"/>
+    <menuitem 
+        id="menu_car_rental_root"
+        name="Car Rental"
+        sequence="10" />
+
+    <menuitem
+        id="menu_car_rental_tenant"
+        name="Tenant" parent="menu_car_rental_root"
+        action="contacts.action_contacts"
+        sequence="20" />
+
+    <menuitem 
+        id="menu_rental_vehicle"
+        name="Vehicles"
+        parent="menu_car_rental_root"
+        action="action_rental_vehicle"
+        sequence="30"/>
+
+    <menuitem id="car_rental_contract_menu"
+              name="Contracts"
+              parent="menu_car_rental_root"
+              action="car_rental_contract_action"
+              sequence="25"/>
 </odoo>

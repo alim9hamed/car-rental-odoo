@@ -19,7 +19,7 @@ class Car(models.Model):
     ], string='Rental Status', default='available')
     is_available = fields.Boolean(compute='_compute_is_available', store=True)
     contract_ids = fields.One2many(
-        'car.rental.contract',
+        'car_rental.contract',
         'car_id',
         string='Rental History',
     )
