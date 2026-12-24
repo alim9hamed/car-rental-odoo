@@ -49,7 +49,11 @@ class Document(models.Model):
     notes = fields.Text(
         string='Internal Notes'
     )
-
+    partner_id = fields.Many2one(
+    'res.partner',
+    string='Customer',
+    ondelete='cascade'
+    )
 
     # Expiry Calculation
     @api.depends('expiry_date')
