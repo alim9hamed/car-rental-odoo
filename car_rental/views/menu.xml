@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_car_rental_root" name="Car Rental" sequence="15" />
+
+    <menuitem id="menu_car_rental_home" name="Home" parent="menu_car_rental_root"
+        action="contacts.action_contacts" sequence="10" />
+
+    <menuitem id="car_rental_contract_menu"
+        name="Contracts"
+        parent="menu_car_rental_root"
+        action="car_rental_contract_action"
+        sequence="10" />
+
+</odoo>
