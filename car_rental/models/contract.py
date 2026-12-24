@@ -1,5 +1,5 @@
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError
 
 
 class Contract(models.Model):
@@ -21,6 +21,7 @@ class Contract(models.Model):
     start_date = fields.Date(string="Rental Start", required=True)
     end_date = fields.Date(string="Rental End", required=True)
     actual_return_date = fields.Date(string="Return Date")
+    price = fields.Integer(string="Price")
     state = fields.Selection(
         [
             ("draft", "Draft"),
@@ -36,23 +37,35 @@ class Contract(models.Model):
     )
     notes = fields.Text(string="Notes")
     return_notes = fields.Text(string="Notes on the state of return")
-    confirmed_by = fields.Many2one("res.users", string="Which employee Confirmed")
-    confirmed_at = fields.Datetime(string="Date of Conformation")
+    confirmed_by = fields.Many2one(
+        "res.users", string="Which employee Confirmed", readonly=True
+    )
+    confirmed_at = fields.Datetime(string="Date of Conformation", readonly=True)
     started_by = fields.Many2one("res.users", string="Car handed Over")
     started_at = fields.Datetime(string="When the car is handed")
-    closed_by = fields.Many2one("res.users", string="Closed by")
-    closed_at = fields.Datetime(string="time of closing")
+    closed_by = fields.Many2one("res.users", string="Closed by", readonly=True)
+    closed_at = fields.Datetime(string="time of closing", readonly=True)
     cancellation_reason = fields.Text(string="Why the rental contract was canceld")
     cancelled_by = fields.Many2one("res.users", string="Contract canceld by")
     cancelled_at = fields.Datetime(string="Date of Cancelation")
+    requested_period = fields.Datetime(
+        string="Requested Period",
+        compute="_compute_requested_period",
+        store=True,
+    )
 
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
             if vals.get("name", "New") == "New":
                 vals["name"] = (
-                    self.env["ir.sequence"].next_by_code("car.rental.contract")
-                    or "New"
+                    self.env["ir.sequence"].next_by_code("car.rental.contract") or "New"
+                )
+            if vals.get("state", "draft") == "draft":
+                vals.update(
+                    state="confirmed",
+                    confirmed_by=self.env.user.id,
+                    confirmed_at=fields.Datetime.now(),
                 )
         return super().create(vals_list)
 
@@ -60,23 +73,68 @@ class Contract(models.Model):
     def _check_vehicle_availability(self):
         for record in self:
             if record.start_date > record.end_date:
-                raise ValidationError("Rental start date must be before end date.")
+                raise UserError("Rental start date must be before rental end date.")
 
-            if not record.vehicle_id or record.state == "cancelled":
+            if not record.vehicle_id or record.state != "confirmed":
                 continue
 
             overlapping_rentals = self.search_count(
                 [
                     ("id", "!=", record.id),
                     ("vehicle_id", "=", record.vehicle_id.id),
-                    ("state", "!=", "cancelled"),
+                    ("state", "in", ["confirmed", "ongoing"]),
                     ("start_date", "<=", record.end_date),
                     ("end_date", ">=", record.start_date),
                 ]
             )
 
             if overlapping_rentals:
-                raise ValidationError(
+                raise UserError(
                     "This vehicle is already reserved during the requested period!"
                 )
-            
+
+        @api.model_create_multi
+        def create(self, vals_list):
+            for vals in vals_list:
+                vals.update(
+                    {
+                        "state": "confirmed",
+                        "confirmed_by": self.env.user.id,
+                        "confirmed_at": fields.Datetime.now(),
+                    }
+                )
+
+            contracts = super().create(vals_list)
+            return contracts
+
+    def write(self, vals):
+        if vals.get("state") == "closed":
+            vals.update(
+                {
+                    "closed_by": self.env.user.id,
+                    "closed_at": fields.Datetime.now(),
+                }
+            )
+
+        return super().write(vals)
+
+    @api.constrains("start_date", "end_date")
+    def _check_contract_dates(self):
+        for record in self:
+            if record.start_date and record.start_date < fields.Date.today():
+                raise UserError("Rental Start Date cannot be in the past.")
+
+            if record.end_date and record.end_date < fields.Date.today():
+                raise UserError("Rental End Date cannot be in the past.")
+
+            if record.start_date and record.end_date:
+                if record.end_date < record.start_date:
+                    raise UserError("Rental End Date must be after Rental Start Date.")
+
+    @api.depends("start_date", "end_date")
+    def _compute_requested_period(self):
+        for rec in self:
+            if rec.start_date and rec.end_date:
+                rec.requested_period = (rec.end_date - rec.start_date).days
+            else:
+                rec.requested_period = 0
