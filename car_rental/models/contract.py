@@ -48,11 +48,11 @@ class Contract(models.Model):
     cancellation_reason = fields.Text(string="Why the rental contract was canceld")
     cancelled_by = fields.Many2one("res.users", string="Contract canceld by")
     cancelled_at = fields.Datetime(string="Date of Cancelation")
-    requested_period = fields.Datetime(
-        string="Requested Period",
-        compute="_compute_requested_period",
-        store=True,
-    )
+    # requested_period = fields.Datetime(
+    #     string="Requested Period",
+    #     compute="_compute_requested_period",
+    #     store=True,
+    # )
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -131,10 +131,10 @@ class Contract(models.Model):
                 if record.end_date < record.start_date:
                     raise UserError("Rental End Date must be after Rental Start Date.")
 
-    @api.depends("start_date", "end_date")
-    def _compute_requested_period(self):
-        for rec in self:
-            if rec.start_date and rec.end_date:
-                rec.requested_period = (rec.end_date - rec.start_date).days
-            else:
-                rec.requested_period = 0
+    # @api.depends("start_date", "end_date")
+    # def _compute_requested_period(self):
+    #     for rec in self:
+    #         if rec.start_date and rec.end_date:
+    #             rec.requested_period = (rec.end_date - rec.start_date).days
+    #         else:
+    #             rec.requested_period = 0
