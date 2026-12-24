@@ -6,8 +6,8 @@ from odoo.exceptions import ValidationError, UserError
 
 
 class Document(models.Model):
-    _name='car_rental.customer.document'
-    _description = 'Car Rental Customer Document'
+    _name='car_rental.document'
+    _description = 'Car Rental Document'
     _order = 'create_date desc'
 
     # Document Owner
