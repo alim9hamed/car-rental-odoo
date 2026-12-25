@@ -21,13 +21,17 @@
 
     # always loaded
     'data': [
-        # 'security/ir.model.access.csv',
+        "security/security.xml",
         "security/ir.model.access.csv",
         "data/car_sequence.xml",
         "data/contract_sequence.xml",
         'data/payment_sequence.xml',
         # "data/maintenance_sequence.xml",
         "views/contract_views.xml",
+        "views/payment_method_views.xml",
+        "views/payment_views.xml",
+        "views/deposit_deduction_views.xml",
+        "views/deposit_settlement_views.xml",
         "views/car_views.xml",
         "views/menu.xml",
         "views/res_partner_views.xml",

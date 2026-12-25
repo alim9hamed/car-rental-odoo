@@ -34,6 +34,11 @@ class Contract(models.Model):
         default="draft",
         tracking=True,
     )
+    remaining_amount= fields.Monetary(
+        string='Remaining Amount',
+        currency_field='currency_id',
+        required=True
+    )
     notes = fields.Text(string="Notes")
     return_notes = fields.Text(string="Notes on the state of return")
     confirmed_by = fields.Many2one("res.users", string="Which employee Confirmed")
