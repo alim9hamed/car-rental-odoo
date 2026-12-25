@@ -40,14 +40,12 @@
                             type="object"
                             string="Verify"
                             class="btn-primary"
-                            groups="car_rental.group_documents_manager"
                             invisible="state != 'submitted'"/>
 
                     <button name="action_reject"
                             type="object"
                             string="Reject"
                             class="btn-secondary"
-                            groups="car_rental.group_documents_manager"
                             invisible="state != 'submitted'"/>
 
                     <field name="state"

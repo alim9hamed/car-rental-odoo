@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="fleet_vehicle_log_services_view_form_inherit"
+            model="ir.ui.view">
+
+        <field name="name">
+            fleet.vehicle.log.services.form.inherit
+        </field>
+
+        <field name="model">fleet.vehicle.log.services</field>
+
+        <field name="inherit_id"
+               ref="fleet.fleet_vehicle_log_services_view_form"/>
+
+        <field name="arch" type="xml">
+
+            <!-- Add maintenance reference after description -->
+            <xpath expr="//field[@name='description']" position="before">
+                <field name="maintenance_reference" readonly="1"/>
+            </xpath>
+
+            <!-- Add next service date after maintenance date -->
+            <xpath expr="//field[@name='date']" position="after">
+                <field name="next_service_date"/>
+            </xpath>
+
+            <!-- Add maintenance attachments before Notes -->
+                
+                <xpath expr="//field[@name='notes']/preceding-sibling::separator[1]" position="before">
+                <separator string="Maintenance Attachments"/>
+
+                <field name="attachment_ids"
+                    widget="many2many_binary"
+                    options="{'accepted_file_extensions': '.pdf,.jpg,.jpeg,.png'}"/>
+                </xpath>
+
+        </field>
+    </record>
+
+    <!-- tree view -->
+     <record id="fleet_vehicle_log_services_view_tree_inherit"
+            model="ir.ui.view">
+
+        <field name="name">
+            fleet.vehicle.log.services.tree.inherit
+        </field>
+
+        <field name="model">fleet.vehicle.log.services</field>
+
+        <field name="inherit_id"
+               ref="fleet.fleet_vehicle_log_services_view_tree"/>
+
+        <field name="arch" type="xml">
+
+            <!-- Add maintenance reference -->
+            <xpath expr="//field[@name='vehicle_id']" position="after">
+                <field name="maintenance_reference"/>
+            </xpath>
+
+            <!-- Add next service date -->
+            <xpath expr="//field[@name='date']" position="after">
+                <field name="next_service_date"/>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>
