@@ -192,12 +192,12 @@ class Document(models.Model):
 
     # Verify
     def action_verify(self):
-        if not self.env.user.has_group(
-            'car_rental.group_documents_manager'
-        ):
-            raise UserError(
-                'You are not allowed to verify documents.'
-            )
+        # if not self.env.user.has_group(
+        #     'car_rental.group_documents_manager'
+        # ):
+        #     raise UserError(
+        #         'You are not allowed to verify documents.'
+        #     )
 
         for record in self:
             if record.state != 'submitted':
@@ -218,12 +218,12 @@ class Document(models.Model):
 
     # Reject
     def action_reject(self):
-        if not self.env.user.has_group(
-            'car_rental.group_documents_manager'
-        ):
-            raise UserError(
-                'You are not allowed to reject documents.'
-            )
+        # if not self.env.user.has_group(
+        #     'car_rental.group_documents_manager'
+        # ):
+        #     raise UserError(
+        #         'You are not allowed to reject documents.'
+        #     )
 
         for record in self:
             if record.state != 'submitted':
