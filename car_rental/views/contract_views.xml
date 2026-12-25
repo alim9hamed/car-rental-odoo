@@ -35,7 +35,7 @@
             <form string="Rental Contract">
                 <header>
                     <field name="state" widget="statusbar"
-                           statusbar_visible="draft,confirmed,ongoing,returned,closed"
+                           statusbar_visible="draft,confirmed,ongoing,returned,closed,cancelled"
                            options="{'clickable': '1'}"/>
                 </header>
                 <sheet>
@@ -50,6 +50,7 @@
                             <field name="customer_id"/>
                             <field name="driver_id"/>
                             <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="price"/>
                             <field name="currency_id" groups="base.group_multi_currency"/>
                         </group>
                         <group string="Vehicle and Period">
@@ -82,13 +83,13 @@
                             <group>
                                 <group>
                                     <field name="confirmed_by" readonly="1"/>
-                                    <field name="confirmed_at" readonly="1"/>
+                                    <field name="confirmed_at" readonly="1" widget="datetime"/>
                                     <field name="started_by" readonly="1"/>
                                     <field name="started_at" readonly="1"/>
                                 </group>
                                 <group>
                                     <field name="closed_by" readonly="1"/>
-                                    <field name="closed_at" readonly="1"/>
+                                    <field name="closed_at" widget="datetime" readonly="1"/>
                                 </group>
                             </group>
                         </page>

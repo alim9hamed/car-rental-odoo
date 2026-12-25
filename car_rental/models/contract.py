@@ -21,6 +21,7 @@ class Contract(models.Model):
     start_date = fields.Date(string="Rental Start", required=True)
     end_date = fields.Date(string="Rental End", required=True)
     actual_return_date = fields.Date(string="Return Date")
+    price = fields.Integer(string="Price")
     state = fields.Selection(
         [
             ("draft", "Draft"),
@@ -36,12 +37,14 @@ class Contract(models.Model):
     )
     notes = fields.Text(string="Notes")
     return_notes = fields.Text(string="Notes on the state of return")
-    confirmed_by = fields.Many2one("res.users", string="Which employee Confirmed")
-    confirmed_at = fields.Datetime(string="Date of Conformation")
+    confirmed_by = fields.Many2one(
+        "res.users", string="Which employee Confirmed", readonly=True
+    )
+    confirmed_at = fields.Datetime(string="Date of Conformation", readonly=True)
     started_by = fields.Many2one("res.users", string="Car handed Over")
     started_at = fields.Datetime(string="When the car is handed")
-    closed_by = fields.Many2one("res.users", string="Closed by")
-    closed_at = fields.Datetime(string="time of closing")
+    closed_by = fields.Many2one("res.users", string="Closed by", readonly=True)
+    closed_at = fields.Datetime(string="time of closing", readonly=True)
     cancellation_reason = fields.Text(string="Why the rental contract was canceld")
     cancelled_by = fields.Many2one("res.users", string="Contract canceld by")
     cancelled_at = fields.Datetime(string="Date of Cancelation")
@@ -53,6 +56,12 @@ class Contract(models.Model):
                 vals["name"] = (
                     self.env["ir.sequence"].next_by_code("car.rental.contract")
                     or "New"
+                )
+            if vals.get("state", "draft") == "draft":
+                vals.update(
+                    state="confirmed",
+                    confirmed_by=self.env.user.id,
+                    confirmed_at=fields.Datetime.now(),
                 )
         return super().create(vals_list)
 
@@ -79,3 +88,27 @@ class Contract(models.Model):
                 raise ValidationError(
                     "This vehicle is already reserved during the requested period!"
                 )
+
+    def write(self, vals):
+        if vals.get("state") == "closed":
+            vals = dict(
+                vals,
+                closed_by=self.env.user.id,
+                closed_at=fields.Datetime.now(),
+            )
+        return super().write(vals)
+
+    @api.constrains("start_date", "end_date")
+    def _check_contract_dates(self):
+        for record in self:
+            if record.start_date and record.start_date < fields.Date.today():
+                raise ValidationError("Rental Start Date cannot be in the past.")
+
+            if record.end_date and record.end_date < fields.Date.today():
+                raise ValidationError("Rental End Date cannot be in the past.")
+
+            if record.start_date and record.end_date:
+                if record.end_date < record.start_date:
+                    raise ValidationError(
+                        "Rental End Date must be after Rental Start Date."
+                    )
