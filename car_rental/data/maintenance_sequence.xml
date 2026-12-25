@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_fleet_maintenance" model="ir.sequence">
+        <field name="name">Fleet Maintenance Reference</field>
+        <field name="code">car_rental.maintenance</field>
+        <field name="prefix">MNT/%(year)s/</field>
+        <field name="padding">5</field>
+    </record>
+</odoo>
