@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Customer Rental History Report Template -->
+    <template id="report_customer_rental_history">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <div class="oe_structure"/>
+                    <h2>Customer Rental History Report</h2>
+
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <strong>Report Date:</strong>
+                            <span t-out="report_date"/>
+                            <t t-if="date_from or date_to">
+                                <br/>
+                                <strong>Period:</strong>
+                                <span t-out="date_from or '-'"/> to <span t-out="date_to or '-'"/>
+                            </t>
+                        </div>
+                        <div class="col-6 text-end">
+                            <t t-if="state_filter">
+                                <strong>Contract State:</strong>
+                                <span t-out="state_labels.get(state_filter, state_filter)"/>
+                                <br/>
+                            </t>
+                            <strong>Customers:</strong>
+                            <span t-out="len(rows)"/>
+                        </div>
+                    </div>
+
+                    <t t-foreach="rows" t-as="row">
+                        <t t-set="customer" t-value="row['customer']"/>
+                        <div class="mb-4" style="page-break-inside: avoid;">
+                            <h4 class="border-bottom pb-1">
+                                <span t-out="customer.name"/>
+                            </h4>
+                            <div class="row mb-2 small">
+                                <div class="col-4">
+                                    <strong>Phone:</strong>
+                                    <span t-out="customer.phone or customer.mobile or '-'"/>
+                                </div>
+                                <div class="col-4">
+                                    <strong>Email:</strong>
+                                    <span t-out="customer.email or '-'"/>
+                                </div>
+                                <div class="col-4 text-end">
+                                    <strong>Total Contracts:</strong>
+                                    <span t-out="len(row['contracts'])"/>
+                                </div>
+                            </div>
+
+                            <table class="table table-sm table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Contract</th>
+                                        <th>Vehicle</th>
+                                        <th>Plate</th>
+                                        <th>Start Date</th>
+                                        <th>End Date</th>
+                                        <th>Actual Return</th>
+                                        <th>State</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="row['contracts']" t-as="c_row">
+                                        <t t-set="contract" t-value="c_row['contract']"/>
+                                        <tr>
+                                            <td><span t-out="contract.name or '-'"/></td>
+                                            <td><span t-out="contract.car_id.name or '-'"/></td>
+                                            <td><span t-out="contract.car_id.license_plate or '-'"/></td>
+                                            <td><span t-out="contract.start_date or '-'"/></td>
+                                            <td><span t-out="contract.end_date or '-'"/></td>
+                                            <td><span t-out="contract.actual_return_date or '-'"/></td>
+                                            <td><span t-out="c_row['state_label']"/></td>
+                                        </tr>
+                                    </t>
+                                    <tr t-if="not row['contracts']">
+                                        <td colspan="7" class="text-center text-muted">
+                                            No rental contracts found for this customer.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </t>
+
+                    <div t-if="not rows" class="text-center text-muted">
+                        No customers found for the selected criteria.
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

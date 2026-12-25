@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Deposit Refund / Application Report Template (Placeholder until model exists) -->
+    <template id="report_deposit_settlement">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <div class="oe_structure"/>
+                    <h2>Deposit Refund / Application Report</h2>
+
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <strong>Report Date:</strong>
+                            <span t-out="report_date"/>
+                        </div>
+                    </div>
+
+                    <div t-if="not model_exists" class="alert alert-warning" role="alert">
+                        <strong>Pending Model:</strong>
+                        <code>car.rental.deposit.settlement</code> is not yet implemented.
+                        This template is ready to be populated once the model and its fields are added.
+                    </div>
+
+                    <!-- TODO: Map exact fields once car.rental.deposit.settlement is created -->
+                    <table class="table table-sm table-striped">
+                        <thead>
+                            <tr>
+                                <th>Reference</th>
+                                <th>Contract</th>
+                                <th>Customer</th>
+                                <th>Date</th>
+                                <th>Settlement Type</th>
+                                <th>Status</th>
+                                <th class="text-end">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-if="not rows">
+                                <td colspan="7" class="text-center text-muted">
+                                    No deposit settlement records available yet.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>
