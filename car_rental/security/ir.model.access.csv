@@ -1,5 +1,4 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_car_rental_document,car.rental.document,model_car_rental_document,,1,1,1,1
 access_car_rental_contract,car.rental.contract,model_car_rental_contract,,1,1,1,1
-access_car_rental_payment,car.rental.ayment,model_car_rental_payment,,1,1,1,1
-access_car,car,model_car_rental_car,,1,1,1,1
+access_car_rental_payment,car.rental.payment,model_car_rental_payment,,1,1,1,1
