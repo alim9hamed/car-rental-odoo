@@ -24,4 +24,28 @@
               parent="menu_car_rental_root"
               action="car_rental_contract_action"
               sequence="25"/>
+
+    <menuitem id="car_rental_payment_menu"
+              name="Payments"
+              parent="menu_car_rental_root"
+              action="car_rental_payment_action"
+              sequence="35"/>
+
+    <menuitem id="car_rental_payment_method_menu"
+              name="Payment Methods"
+              parent="menu_car_rental_root"
+              action="car_rental_payment_method_action"
+              sequence="40"/>
+
+    <menuitem id="car_rental_deposit_deduction_menu"
+              name="Deposit Deductions"
+              parent="menu_car_rental_root"
+              action="car_rental_deposit_deduction_action"
+              sequence="45"/>
+
+    <menuitem id="car_rental_deposit_settlement_menu"
+              name="Deposit Settlements"
+              parent="menu_car_rental_root"
+              action="car_rental_deposit_settlement_action"
+              sequence="50"/>
 </odoo>

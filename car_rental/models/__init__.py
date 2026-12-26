@@ -5,3 +5,5 @@ from . import document
 from . import maintenance
 from . import payment
 from . import payment_method
+from . import deposit_deductions
+from . import settlements
