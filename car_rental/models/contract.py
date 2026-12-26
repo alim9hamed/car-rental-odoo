@@ -1,5 +1,5 @@
 from odoo import api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 
 class Contract(models.Model):
@@ -20,7 +20,8 @@ class Contract(models.Model):
     original_vehicle_id = fields.Many2one("fleet.vehicle", string="Car")
     start_date = fields.Date(string="Rental Start", required=True)
     end_date = fields.Date(string="Rental End", required=True)
-    actual_return_date = fields.Date(string="Return Date")
+    actual_return_date = fields.Date(string="Return Date", readonly=True)
+    extra_charges = fields.Integer(string="Extra Charges")
     price = fields.Integer(string="Price")
     state = fields.Selection(
         [
@@ -29,7 +30,7 @@ class Contract(models.Model):
             ("ongoing", "Ongoing"),
             ("returned", "Returned"),
             ("closed", "Closed"),
-            ("cancelled", "Cancelled"),
+            ("cancelled", "Cancell"),
         ],
         string="Contract State",
         default="draft",
@@ -48,11 +49,6 @@ class Contract(models.Model):
     cancellation_reason = fields.Text(string="Why the rental contract was canceld")
     cancelled_by = fields.Many2one("res.users", string="Contract canceld by")
     cancelled_at = fields.Datetime(string="Date of Cancelation")
-    # requested_period = fields.Datetime(
-    #     string="Requested Period",
-    #     compute="_compute_requested_period",
-    #     store=True,
-    # )
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -108,11 +104,35 @@ class Contract(models.Model):
             return contracts
 
     def write(self, vals):
+        if vals.get("state") == "returned":
+            for record in self:
+                if record.state != "returned" and not record.actual_return_date:
+                    record.actual_return_date = fields.Date.today()
+        if vals.get("state") == "returned":
+            for record in self:
+                if record.state != "returned":
+                    vals.update(
+                        {
+                            "actual_return_date": fields.Date.today(),
+                        }
+                    )
         if vals.get("state") == "closed":
             vals.update(
                 {
                     "closed_by": self.env.user.id,
                     "closed_at": fields.Datetime.now(),
+                }
+            )
+        if vals.get("state") == "cancelled":
+            for record in self:
+                if record.start_date and record.start_date <= fields.Date.today():
+                    raise UserError(
+                        "You cannot cancel a contract on or after its start date."
+                    )
+            vals.update(
+                {
+                    "cancelled_by": self.env.user.id,
+                    "cancelled_at": fields.Datetime.now(),
                 }
             )
 
@@ -131,10 +151,81 @@ class Contract(models.Model):
                 if record.end_date < record.start_date:
                     raise UserError("Rental End Date must be after Rental Start Date.")
 
-    # @api.depends("start_date", "end_date")
-    # def _compute_requested_period(self):
-    #     for rec in self:
-    #         if rec.start_date and rec.end_date:
-    #             rec.requested_period = (rec.end_date - rec.start_date).days
-    #         else:
-    #             rec.requested_period = 0
+    @api.model
+    def _cron_start_due_contracts(self):
+        contracts = self.search(
+            [
+                ("state", "=", "confirmed"),
+                ("start_date", "<=", fields.Date.today()),
+            ]
+        )
+
+        contracts.write(
+            {
+                "state": "ongoing",
+            }
+        )
+
+    @api.model
+    def _cron_review_end_date(self):
+
+        contracts = self.search(
+            [
+                ("state", "=", "ongoing"),
+                ("end_date", "<=", fields.Date.today()),
+            ]
+        )
+
+        contracts.write(
+            {
+                "state": "returned",
+                "actual_return_date": fields.Date.today(),
+            }
+        )
+
+    def action_confirm_cancel(self):
+        self.ensure_one()
+        for rec in self:
+            if rec.state == "ongoing":
+                raise UserError("You cannot cancel an ongoing contract.")
+
+            if rec.start_date and rec.start_date <= fields.Date.today():
+                raise UserError(
+                    "You cannot cancel a contract on or after its start date."
+                )
+            rec.write(
+                {
+                    "state": "cancelled",
+                    "cancellation_reason": self.cancellation_reason,
+                    "cancelled_by": self.env.user.id,
+                    "cancelled_at": fields.Datetime.now(),
+                }
+            )
+
+    @api.constrains("state", "cancellation_reason")
+    def _check_cancellation_reason(self):
+        for record in self:
+            if record.state == "cancelled" and not record.cancellation_reason:
+                raise ValidationError("Please provide a cancellation reason.")
+
+    def action_open_cancel_wizard(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": "Cancel Contract",
+            "res_model": "rental.contract.cancel.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_contract_id": self.id},
+        }
+
+    def action_open_return_wizard(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": "Return Contract",
+            "res_model": "rental.contract.return.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_contract_id": self.id},
+        }

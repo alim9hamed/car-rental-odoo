@@ -24,6 +24,8 @@
         # "views/res_partner_views.xml",
         # "views/car_views.xml",
         "views/contract_views.xml",
+        "wizard/cancillation_wizard.xml",
+        "wizard/retrun_wizard.xml",
         # "views/maintenance_views.xml",
         # "views/payment_views.xml",
         # "views/payment_method_views.xml",

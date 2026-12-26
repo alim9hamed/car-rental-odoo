@@ -34,8 +34,15 @@
         <field name="arch" type="xml">
             <form string="Rental Contract">
                 <header>
-                    <field name="state" widget="statusbar"
-                        statusbar_visible="draft,confirmed,ongoing,returned,closed,cancelled"
+                    <button name="action_open_cancel_wizard" type="object" string="Cancel"
+                        invisible="state == 'cancelled'" />
+                    <button class="btn-primary" name="action_open_return_wizard" type="object"
+                        string="Return"
+                        invisible="state in ('returned', 'cancelled')" />
+
+                    <field name="state"
+                        widget="statusbar"
+                        statusbar_visible="draft,confirmed,ongoing,closed"
                         options="{'clickable': '1'}" />
                 </header>
                 <sheet>
@@ -68,16 +75,50 @@
                         </page>
                         <page string="Return" name="return"
                             invisible="state not in ('ongoing', 'returned', 'closed')">
-                            <field name="return_notes"
-                                placeholder="Condition of the car on return..." />
+
+                            <div class="p-3">
+
+                                <div class="mb-3">
+                                    <label for="actual_return_date"
+                                        string="Return Date"
+                                        class="fw-bold mb-1" />
+                                    <field name="actual_return_date"
+                                        readonly="1"
+                                        class="oe_inline" />
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="extra_charges"
+                                        string="Extra Charges"
+                                        class="fw-bold mb-1" />
+                                    <field name="extra_charges"
+                                        readonly="1"
+                                        class="oe_inline" />
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="return_notes"
+                                        string="Return Notes"
+                                        class="fw-bold mb-1" />
+                                    <field name="return_notes"
+                                        placeholder="Enter notes about the vehicle's condition on return..."
+                                        nolabel="1"
+                                        readonly="1"
+                                        class="oe_inline" />
+                                </div>
+
+                            </div>
                         </page>
-                        <page string="Cancellation" name="cancellation"
+                        <page string="Cancellation"
+                            name="cancellation"
                             invisible="state != 'cancelled'">
-                            <group>
+
+                            <group string="Cancellation Information">
                                 <field name="cancellation_reason" />
-                                <field name="cancelled_by" readonly="1" />
-                                <field name="cancelled_at" readonly="1" />
+                                <field name="cancelled_by" />
+                                <field name="cancelled_at" />
                             </group>
+
                         </page>
                         <page string="History" name="history">
                             <group>
