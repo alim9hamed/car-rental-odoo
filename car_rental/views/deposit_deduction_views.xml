@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="car_rental_deposit_deduction_view_tree" model="ir.ui.view">
+        <field name="name">car.rental.deposit.deduction.tree</field>
+        <field name="model">car_rental.deposit.deduction</field>
+        <field name="arch" type="xml">
+            <tree string="Deposit Deductions"
+                  decoration-info="state == 'draft'"
+                  decoration-warning="state == 'pending'"
+                  decoration-success="state == 'approved'"
+                  decoration-danger="state == 'rejected'">
+                <field name="contract_id"/>
+                <field name="deduction_type"/>
+                <field name="charge_reference"/>
+                <field name="description"/>
+                <field name="amount"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="requested_by" optional="hide"/>
+                <field name="state" widget="badge"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="car_rental_deposit_deduction_view_form" model="ir.ui.view">
+        <field name="name">car.rental.deposit.deduction.form</field>
+        <field name="model">car_rental.deposit.deduction</field>
+        <field name="arch" type="xml">
+            <form string="Deposit Deduction">
+                <header>
+                    <button name="action_submit_for_approval" type="object"
+                            string="Submit for Approval"
+                            class="oe_highlight"
+                            invisible="state not in ['draft', 'rejected']"/>
+                    <button name="action_approve" type="object" string="Approve"
+                            class="oe_highlight"
+                            groups="car_rental.group_rental_manager"
+                            invisible="state != 'pending'"/>
+                    <button name="action_reject" type="object" string="Reject"
+                            groups="car_rental.group_rental_manager"
+                            invisible="state != 'pending'"/>
+                    <field name="state" widget="statusbar" readonly="1"
+                           statusbar_visible="draft,pending,approved,rejected"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Deduction">
+                            <field name="contract_id"
+                                   readonly="state not in ['draft', 'rejected']"/>
+                            <field name="deduction_type"
+                                   readonly="state not in ['draft', 'rejected']"/>
+                            <field name="amount"
+                                   readonly="state not in ['draft', 'rejected']"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Reason">
+                            <field name="charge_reference"
+                                   readonly="state not in ['draft', 'rejected']"/>
+                            <field name="description"
+                                   readonly="state not in ['draft', 'rejected']"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Settlements">
+                            <field name="settlement_ids" readonly="1">
+                                <tree>
+                                    <field name="date"/>
+                                    <field name="transaction_type"/>
+                                    <field name="amount"/>
+                                    <field name="payment_id"/>
+                                    <field name="state"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Approval History">
+                            <group>
+                                <group>
+                                    <field name="requested_by" readonly="1"/>
+                                    <field name="requested_at" readonly="1"/>
+                                    <field name="approved_by" readonly="1"/>
+                                    <field name="approval_date" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="rejected_by" readonly="1"/>
+                                    <field name="rejected_at" readonly="1"/>
+                                    <field name="rejection_reason"
+                                           groups="car_rental.group_rental_manager"
+                                           readonly="state != 'pending'"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="car_rental_deposit_deduction_view_search" model="ir.ui.view">
+        <field name="name">car.rental.deposit.deduction.search</field>
+        <field name="model">car_rental.deposit.deduction</field>
+        <field name="arch" type="xml">
+            <search string="Search Deposit Deductions">
+                <field name="contract_id"/>
+                <field name="charge_reference"/>
+                <field name="deduction_type"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="pending" string="Pending" domain="[('state', '=', 'pending')]"/>
+                <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <filter name="rejected" string="Rejected" domain="[('state', '=', 'rejected')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_contract" string="Contract"
+                            context="{'group_by': 'contract_id'}"/>
+                    <filter name="group_type" string="Deduction Type"
+                            context="{'group_by': 'deduction_type'}"/>
+                    <filter name="group_state" string="State"
+                            context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="car_rental_deposit_deduction_action" model="ir.actions.act_window">
+        <field name="name">Deposit Deductions</field>
+        <field name="res_model">car_rental.deposit.deduction</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="car_rental_deposit_deduction_view_search"/>
+    </record>
+</odoo>
