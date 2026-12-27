@@ -18,10 +18,11 @@ class Contract(models.Model):
     driver_id = fields.Many2one("res.partner", string="Driver")
     car_id = fields.Many2one("fleet.vehicle", string="Vehicle")
     original_vehicle_id = fields.Many2one("fleet.vehicle", string="Car")
-    start_date = fields.Date(string="Rental Start", required=True)
-    end_date = fields.Date(string="Rental End", required=True)
-    actual_return_date = fields.Date(string="Return Date")
-    price = fields.Integer(string="Price")
+    start_date = fields.Date(string="Rental Start", required=True, traking=True)
+    end_date = fields.Date(string="Rental End", required=True, traking=True)
+    actual_return_date = fields.Date(string="Return Date", readonly=True)
+    extra_charges = fields.Integer(string="Extra Charges")
+    price = fields.Integer(string="Price", traking=True)
     state = fields.Selection(
         [
             ("draft", "Draft"),
@@ -29,7 +30,7 @@ class Contract(models.Model):
             ("ongoing", "Ongoing"),
             ("returned", "Returned"),
             ("closed", "Closed"),
-            ("cancelled", "Cancelled"),
+            ("cancelled", "Cancell"),
         ],
         string="Contract State",
         default="draft",
@@ -95,6 +96,18 @@ class Contract(models.Model):
                 )
 
     def write(self, vals):
+        if vals.get("state") == "returned":
+            for record in self:
+                if record.state != "returned" and not record.actual_return_date:
+                    record.actual_return_date = fields.Date.today()
+        if vals.get("state") == "returned":
+            for record in self:
+                if record.state != "returned":
+                    vals.update(
+                        {
+                            "actual_return_date": fields.Date.today(),
+                        }
+                    )
         if vals.get("state") == "closed":
             vals = dict(
                 vals,

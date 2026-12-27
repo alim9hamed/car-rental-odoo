@@ -84,6 +84,7 @@
                                 <field name="cancelled_by" readonly="1"/>
                                 <field name="cancelled_at" readonly="1"/>
                             </group>
+
                         </page>
                         <page string="History" name="history">
                             <group>
