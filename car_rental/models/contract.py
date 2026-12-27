@@ -14,15 +14,15 @@ class Contract(models.Model):
     currency_id = fields.Many2one(
         "res.currency", string="Currency", related="company_id.currency_id"
     )
-    customer_id = fields.Many2one("res.partner", string="Customer")
-    driver_id = fields.Many2one("res.partner", string="Driver")
+    customer_id = fields.Many2one("res.partner", string="Customer", traking=True)
+    driver_id = fields.Many2one("res.partner", string="Driver", traking=True)
     vehicle_id = fields.Many2one("fleet.vehicle", string="Vehicle")
     original_vehicle_id = fields.Many2one("fleet.vehicle", string="Car")
-    start_date = fields.Date(string="Rental Start", required=True)
-    end_date = fields.Date(string="Rental End", required=True)
+    start_date = fields.Date(string="Rental Start", required=True, traking=True)
+    end_date = fields.Date(string="Rental End", required=True, traking=True)
     actual_return_date = fields.Date(string="Return Date", readonly=True)
     extra_charges = fields.Integer(string="Extra Charges")
-    price = fields.Integer(string="Price")
+    price = fields.Integer(string="Price", traking=True)
     state = fields.Selection(
         [
             ("draft", "Draft"),

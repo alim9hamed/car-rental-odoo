@@ -34,15 +34,19 @@
         <field name="arch" type="xml">
             <form string="Rental Contract">
                 <header>
-                    <button name="action_open_cancel_wizard" type="object" string="Cancel"
-                        invisible="state == 'cancelled'" />
-                    <button class="btn-primary" name="action_open_return_wizard" type="object"
+                    <button name="action_open_cancel_wizard"
+                        type="object"
+                        string="Cancel"
+                        invisible="not id or state in ('returned', 'cancelled')" />
+                    <button name="action_open_return_wizard"
+                        type="object"
                         string="Return"
-                        invisible="state in ('returned', 'cancelled')" />
-
+                        class="btn-primary"
+                        invisible="not id or state in ('returned', 'cancelled')" />
                     <field name="state"
                         widget="statusbar"
                         statusbar_visible="draft,confirmed,ongoing,closed"
+                        invisible="state in ('returned', 'cancelled')"
                         options="{'clickable': '1'}" />
                 </header>
                 <sheet>
@@ -114,9 +118,9 @@
                             invisible="state != 'cancelled'">
 
                             <group string="Cancellation Information">
-                                <field name="cancellation_reason" />
-                                <field name="cancelled_by" />
-                                <field name="cancelled_at" />
+                                <field name="cancellation_reason" readonly="1" />
+                                <field name="cancelled_by" readonly="1" />
+                                <field name="cancelled_at" readonly="1" />
                             </group>
 
                         </page>
