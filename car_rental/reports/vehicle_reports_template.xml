@@ -145,7 +145,7 @@
                                 <td class="text-center" t-out="totals.get('rented_days', 0)"/>
                                 <td class="text-center" t-out="totals.get('available_days', 0)"/>
                                 <td class="text-center">
-                                    <strong><span t-out="'%.2f%%' % totals.get('utilization_pct', 0.0)"/></strong>
+                                    <strong><span t-out="totals.get('utilization_pct', 0.0)" t-options='{"widget": "float", "precision": 2}'/>%</strong>
                                 </td>
                             </tr>
                         </tbody>
@@ -175,7 +175,7 @@
                                     <td class="text-end" t-out="row['contract_count']"/>
                                     <td class="text-end" t-out="row['rented_days']"/>
                                     <td class="text-end" t-out="row['available_days']"/>
-                                    <td class="text-end" t-out="'%.2f%%' % row['utilization_pct']"/>
+                                    <td class="text-end"><span t-out="row['utilization_pct']" t-options='{"widget": "float", "precision": 2}'/>%</td>
                                 </tr>
                             </t>
                             <tr t-if="not rows">
