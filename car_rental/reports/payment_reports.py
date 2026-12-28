@@ -9,6 +9,7 @@ class PaymentRegisterReport(models.AbstractModel):
     def _get_report_values(self, docids, data=None):
         data = data or {}
         Payment = self.env['car_rental.payment']
+        Settlement = self.env['car_rental.deposit.settlement']
 
         date_from = fields.Date.to_date(data['date_from']) if data.get('date_from') else False
         date_to = fields.Date.to_date(data['date_to']) if data.get('date_to') else False
@@ -37,16 +38,20 @@ class PaymentRegisterReport(models.AbstractModel):
 
         state_selection = dict(Payment._fields['state'].selection)
         type_selection = dict(Payment._fields['payment_type'].selection)
+        settlement_state_selection = dict(Settlement._fields['state'].selection)
         has_is_refund = 'is_refund' in Payment._fields
         has_direction = 'direction' in Payment._fields
         has_refund_type = 'refund' in type_selection
-        # TODO: Update once refund field / car.rental.deposit.settlement model is finalized.
-        has_refund_field = has_is_refund or has_direction or has_refund_type
+        has_payment_refund_field = has_is_refund or has_direction or has_refund_type
 
         default_currency = self.env.company.currency_id
         rows = []
         total_receipts = 0.0
+        rental_receipts = 0.0
+        deposit_receipts = 0.0
+        other_receipts = 0.0
         total_refunds = 0.0
+        excluded_count = 0
 
         for payment in payments:
             is_refund = False
@@ -59,23 +64,117 @@ class PaymentRegisterReport(models.AbstractModel):
 
             amount = payment.amount or 0.0
             signed_amount = -amount if is_refund else amount
-            if is_refund:
-                total_refunds += amount
-            else:
-                total_receipts += amount
+            is_confirmed = payment.state == 'confirmed'
 
-            # Safe display_name because car_rental.payment.method currently has no name field
-            method_label = payment.payment_method_id.display_name if payment.payment_method_id else '-'
+            if is_confirmed:
+                if is_refund:
+                    total_refunds += amount
+                else:
+                    total_receipts += amount
+                    if payment.payment_type == 'rental':
+                        rental_receipts += amount
+                    elif payment.payment_type == 'deposit':
+                        deposit_receipts += amount
+                    else:
+                        other_receipts += amount
+            else:
+                excluded_count += 1
+
+            method_label = (
+                payment.payment_method_id.name or payment.payment_method_id.display_name
+                if payment.payment_method_id
+                else '-'
+            )
 
             rows.append({
-                'payment': payment,
+                'sort_date': payment.payment_date or fields.Date.from_string('1970-01-01'),
+                'sort_ref': payment.name or '',
+                'reference': payment.name or '-',
+                'date': payment.payment_date or '-',
+                'contract_name': payment.contract_id.name or '-',
+                'customer_name': payment.customer_id.name or '-',
                 'currency': payment.currency_id or default_currency,
+                'category': 'refund' if is_refund else 'receipt',
                 'is_refund': is_refund,
                 'signed_amount': signed_amount,
                 'type_label': type_selection.get(payment.payment_type, payment.payment_type or '-'),
+                'state': payment.state,
                 'state_label': state_selection.get(payment.state, payment.state or '-'),
                 'method_label': method_label,
+                'ext_ref': payment.reference or '-',
             })
+
+        # Include approved deposit refunds (and approved reversals of refunds)
+        # from car_rental.deposit.settlement so refunds are reflected accurately.
+        include_settlements = (
+            (not state_filter or state_filter == 'confirmed')
+            and (not payment_type_filter or payment_type_filter == 'deposit')
+        )
+        settlement_refunds = Settlement.browse()
+        if include_settlements:
+            s_domain = [
+                ('bucket', '=', 'deposit'),
+                ('state', '=', 'approved'),
+                '|',
+                ('transaction_type', '=', 'refund'),
+                '&',
+                ('transaction_type', '=', 'reversal'),
+                ('reversal_of_id.transaction_type', '=', 'refund'),
+            ]
+            if docids:
+                s_domain.append(('payment_id', 'in', payments.ids))
+            else:
+                if date_from:
+                    s_domain.append(('date', '>=', date_from))
+                if date_to:
+                    s_domain.append(('date', '<=', date_to))
+                if customer_id:
+                    s_domain.append(('contract_id.customer_id', '=', customer_id))
+                if vehicle_id:
+                    s_domain.append(('contract_id.car_id', '=', vehicle_id))
+            settlement_refunds = Settlement.search(s_domain, order='date desc, id desc')
+
+        for settlement in settlement_refunds:
+            amount = settlement.amount or 0.0
+            is_reversal = settlement.transaction_type == 'reversal'
+            if is_reversal:
+                total_refunds -= amount
+                signed_amount = amount
+                category = 'refund_reversal'
+                type_label = 'Deposit Refund Reversal'
+            else:
+                total_refunds += amount
+                signed_amount = -amount
+                category = 'refund'
+                type_label = 'Deposit Refund'
+
+            method_label = (
+                settlement.payment_id.payment_method_id.name
+                or settlement.payment_id.payment_method_id.display_name
+                if settlement.payment_id and settlement.payment_id.payment_method_id
+                else '-'
+            )
+            ref = settlement.reference or f'SET-{settlement.id}'
+
+            rows.append({
+                'sort_date': settlement.date or fields.Date.from_string('1970-01-01'),
+                'sort_ref': ref,
+                'reference': ref,
+                'date': settlement.date or '-',
+                'contract_name': settlement.contract_id.name or '-',
+                'customer_name': settlement.contract_id.customer_id.name or '-',
+                'currency': settlement.currency_id or default_currency,
+                'category': category,
+                'is_refund': not is_reversal,
+                'signed_amount': signed_amount,
+                'type_label': type_label,
+                'state': settlement.state,
+                'state_label': settlement_state_selection.get(settlement.state, settlement.state or '-'),
+                'method_label': method_label,
+                'ext_ref': settlement.payment_id.name or '-',
+            })
+
+        rows.sort(key=lambda r: (r['sort_date'], r['sort_ref']), reverse=True)
 
         return {
             'doc_ids': payments.ids,
@@ -87,10 +186,15 @@ class PaymentRegisterReport(models.AbstractModel):
             'date_to': date_to,
             'state_filter': state_filter,
             'state_labels': state_selection,
-            'has_refund_field': has_refund_field,
+            'has_refund_field': has_payment_refund_field,
+            'has_settlement_refunds': bool(settlement_refunds),
+            'excluded_count': excluded_count,
             'default_currency': default_currency,
             'rows': rows,
             'totals': {
+                'rental_receipts': rental_receipts,
+                'deposit_receipts': deposit_receipts,
+                'other_receipts': other_receipts,
                 'receipts': total_receipts,
                 'refunds': total_refunds,
                 'net': total_receipts - total_refunds,

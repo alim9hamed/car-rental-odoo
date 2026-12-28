@@ -128,7 +128,7 @@
     <!-- Payment Reports (Model: car_rental.payment)                      -->
     <!-- ================================================================ -->
 
-    <!-- Payment Register: lists payments distinguishing Receipts from Refunds (refund field pending) -->
+    <!-- Payment Register: lists payments (receipts) and approved deposit refunds/reversals -->
     <record id="action_report_payment_register" model="ir.actions.report">
         <field name="name">Payment Register Report</field>
         <field name="model">car_rental.payment</field>
@@ -141,18 +141,13 @@
     </record>
 
     <!-- ================================================================ -->
-    <!-- Deposit Settlement Report (Model: car.rental.deposit.settlement) -->
+    <!-- Deposit Settlement Report (Model: car_rental.deposit.settlement) -->
     <!-- ================================================================ -->
 
-    <!--
-        Deposit Refund / Application: displays deposit refunds and applications per contract.
-        TODO: Model `car.rental.deposit.settlement` does not exist yet in this module.
-        Uncomment and verify model/binding_model_id once the model is created.
-    -->
-    <!--
+    <!-- Deposit Refund / Application: displays deposit refunds, applications, and reversals per contract -->
     <record id="action_report_deposit_settlement" model="ir.actions.report">
         <field name="name">Deposit Refund / Application Report</field>
-        <field name="model">car.rental.deposit.settlement</field>
+        <field name="model">car_rental.deposit.settlement</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">car_rental.report_deposit_settlement</field>
         <field name="report_file">car_rental.report_deposit_settlement</field>
@@ -160,5 +155,4 @@
         <field name="binding_model_id" ref="model_car_rental_deposit_settlement"/>
         <field name="binding_type">report</field>
     </record>
-    -->
 </odoo>

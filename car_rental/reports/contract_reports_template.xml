@@ -29,11 +29,13 @@
                         </div>
                     </div>
 
-                    <div t-if="not has_finance_fields" class="alert alert-info" role="alert">
-                        <strong>Note:</strong> Contract financial fields
-                        (<code>final_amount</code>, <code>remaining_amount</code>) are not yet
-                        present on <code>car_rental.contract</code> and will display automatically
-                        once added.
+                    <div t-if="not has_final_amount" class="alert alert-info py-2 small" role="alert">
+                        <strong>Note:</strong> <code>final_amount</code> is not yet defined on
+                        <code>car_rental.contract</code>. Showing
+                        <t t-if="has_price"><code>price</code></t>
+                        <t t-if="has_price and has_remaining_amount"> and </t>
+                        <t t-if="has_remaining_amount"><code>remaining_amount</code></t>
+                        from contract records.
                     </div>
 
                     <table class="table table-sm table-striped">
@@ -46,8 +48,9 @@
                                 <th>End Date</th>
                                 <th>Actual Return</th>
                                 <th>State</th>
-                                <th t-if="has_finance_fields" class="text-end">Final Amount</th>
-                                <th t-if="has_finance_fields" class="text-end">Remaining</th>
+                                <th t-if="has_final_amount" class="text-end">Final Amount</th>
+                                <th t-elif="has_price" class="text-end">Price</th>
+                                <th t-if="has_remaining_amount" class="text-end">Remaining</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -61,13 +64,19 @@
                                     <td><span t-out="contract.end_date or '-'"/></td>
                                     <td><span t-out="contract.actual_return_date or '-'"/></td>
                                     <td><span t-out="row['state_label']"/></td>
-                                    <td t-if="has_finance_fields" class="text-end">
+                                    <td t-if="has_final_amount" class="text-end">
                                         <span t-if="row['final_amount'] is not None"
                                               t-out="row['final_amount']"
                                               t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
                                         <span t-else="">-</span>
                                     </td>
-                                    <td t-if="has_finance_fields" class="text-end">
+                                    <td t-elif="has_price" class="text-end">
+                                        <span t-if="row['price'] is not None"
+                                              t-out="row['price']"
+                                              t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
+                                        <span t-else="">-</span>
+                                    </td>
+                                    <td t-if="has_remaining_amount" class="text-end">
                                         <span t-if="row['remaining_amount'] is not None"
                                               t-out="row['remaining_amount']"
                                               t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
@@ -76,7 +85,7 @@
                                 </tr>
                             </t>
                             <tr t-if="not rows">
-                                <td t-att-colspan="9 if has_finance_fields else 7" class="text-center text-muted">
+                                <td t-att-colspan="7 + (1 if (has_final_amount or has_price) else 0) + (1 if has_remaining_amount else 0)" class="text-center text-muted">
                                     No rental contracts found for the selected criteria.
                                 </td>
                             </tr>
@@ -241,14 +250,15 @@
                         </div>
                     </div>
 
-                    <div t-if="not has_contract_finance_fields" class="alert alert-warning" role="alert">
-                        <strong>Note:</strong> Financial fields
-                        (<code>final_amount</code>, <code>paid_amount</code>,
-                        <code>remaining_amount</code>) are not yet defined on
-                        <code>car_rental.contract</code>. Confirmed payments recorded in
-                        <code>car_rental.payment</code> are shown for reference only.
-                        Once the contract finance fields are added, this report will display
-                        the exact amounts recorded on the contracts.
+                    <div t-if="not has_contract_finance_fields" class="alert alert-info py-2 small" role="alert">
+                        <strong>Note:</strong>
+                        <t t-if="not has_final_amount"><code>final_amount</code></t>
+                        <t t-if="not has_final_amount and not has_paid_amount"> and </t>
+                        <t t-if="not has_paid_amount"><code>paid_amount</code></t>
+                        not yet defined on <code>car_rental.contract</code>.
+                        Paid Amount sums confirmed non-deposit payments from
+                        <code>car_rental.payment</code>; Deposit Held is tracked separately
+                        (confirmed deposits minus approved applications/refunds plus reversals).
                     </div>
 
                     <table class="table table-sm table-striped">
@@ -261,6 +271,7 @@
                                 <th>State</th>
                                 <th class="text-end">Final Amount</th>
                                 <th class="text-end">Paid Amount</th>
+                                <th class="text-end">Deposit Held</th>
                                 <th class="text-end">Remaining Balance</th>
                             </tr>
                         </thead>
@@ -288,6 +299,10 @@
                                               t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
                                     </td>
                                     <td class="text-end">
+                                        <span t-out="row['deposit_held']"
+                                              t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
+                                    </td>
+                                    <td class="text-end">
                                         <span t-if="row['remaining_amount'] is not None"
                                               t-out="row['remaining_amount']"
                                               t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
@@ -296,7 +311,7 @@
                                 </tr>
                             </t>
                             <tr t-if="not rows">
-                                <td colspan="8" class="text-center text-muted">
+                                <td colspan="9" class="text-center text-muted">
                                     No contracts found for the selected criteria.
                                 </td>
                             </tr>
@@ -312,6 +327,10 @@
                                 </td>
                                 <td class="text-end">
                                     <strong t-out="totals['paid_amount']"
+                                            t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </td>
+                                <td class="text-end">
+                                    <strong t-out="totals['deposit_held']"
                                             t-options='{"widget": "monetary", "display_currency": default_currency}'/>
                                 </td>
                                 <td class="text-end">

@@ -35,10 +35,10 @@ class RentalContractsReport(models.AbstractModel):
             contracts = Contract.search(domain, order='start_date desc, name desc')
 
         state_selection = dict(Contract._fields['state'].selection)
-        # TODO: Once contract finance fields are added to car_rental.contract, these read automatically.
+        has_price = 'price' in Contract._fields
         has_final = 'final_amount' in Contract._fields
         has_remaining = 'remaining_amount' in Contract._fields
-        has_finance_fields = has_final or has_remaining
+        has_finance_fields = has_final or has_remaining or has_price
 
         default_currency = self.env.company.currency_id
         rows = []
@@ -47,6 +47,7 @@ class RentalContractsReport(models.AbstractModel):
                 'contract': contract,
                 'currency': contract.currency_id or default_currency,
                 'state_label': state_selection.get(contract.state, contract.state or '-'),
+                'price': contract.price if has_price else None,
                 'final_amount': contract.final_amount if has_final else None,
                 'remaining_amount': contract.remaining_amount if has_remaining else None,
             })
@@ -61,6 +62,9 @@ class RentalContractsReport(models.AbstractModel):
             'date_to': date_to,
             'state_filter': state_filter,
             'state_labels': state_selection,
+            'has_price': has_price,
+            'has_final_amount': has_final,
+            'has_remaining_amount': has_remaining,
             'has_finance_fields': has_finance_fields,
             'rows': rows,
         }
@@ -193,6 +197,7 @@ class OutstandingBalancesReport(models.AbstractModel):
         data = data or {}
         Contract = self.env['car_rental.contract']
         Payment = self.env['car_rental.payment']
+        Settlement = self.env['car_rental.deposit.settlement']
 
         date_from = fields.Date.to_date(data['date_from']) if data.get('date_from') else False
         date_to = fields.Date.to_date(data['date_to']) if data.get('date_to') else False
@@ -216,8 +221,6 @@ class OutstandingBalancesReport(models.AbstractModel):
                 domain.append(('car_id', '=', vehicle_id))
             contracts = Contract.search(domain, order='start_date desc, name desc')
 
-        # TODO: Once contract_finance fields (final_amount, paid_amount, remaining_amount)
-        # are added to car_rental.contract, these read directly from the contract records.
         has_final = 'final_amount' in Contract._fields
         has_paid = 'paid_amount' in Contract._fields
         has_remaining = 'remaining_amount' in Contract._fields
@@ -229,18 +232,38 @@ class OutstandingBalancesReport(models.AbstractModel):
         rows = []
         total_final = 0.0
         total_paid = 0.0
+        total_deposit_held = 0.0
         total_remaining = 0.0
 
         for contract in contracts:
             final_amount = contract.final_amount if has_final else None
+            confirmed_payments = Payment.search([
+                ('contract_id', '=', contract.id),
+                ('state', '=', 'confirmed'),
+            ])
             if has_paid:
                 paid_amount = contract.paid_amount
             else:
-                confirmed_payments = Payment.search([
-                    ('contract_id', '=', contract.id),
-                    ('state', '=', 'confirmed'),
-                ])
-                paid_amount = sum(confirmed_payments.mapped('amount'))
+                paid_amount = sum(
+                    confirmed_payments.filtered(lambda p: p.payment_type != 'deposit').mapped('amount')
+                )
+
+            deposit_received = sum(
+                confirmed_payments.filtered(lambda p: p.payment_type == 'deposit').mapped('amount')
+            )
+            approved_settlements = Settlement.search([
+                ('contract_id', '=', contract.id),
+                ('bucket', '=', 'deposit'),
+                ('state', '=', 'approved'),
+            ])
+            deposit_spent = sum(
+                approved_settlements.filtered(lambda m: m.transaction_type in ('apply', 'refund')).mapped('amount')
+            )
+            deposit_restored = sum(
+                approved_settlements.filtered(lambda m: m.transaction_type == 'reversal').mapped('amount')
+            )
+            deposit_held = deposit_received - deposit_spent + deposit_restored
+
             remaining_amount = contract.remaining_amount if has_remaining else None
 
             if has_remaining and not docids and data.get('only_outstanding', True):
@@ -250,6 +273,7 @@ class OutstandingBalancesReport(models.AbstractModel):
             if final_amount is not None:
                 total_final += final_amount
             total_paid += paid_amount or 0.0
+            total_deposit_held += deposit_held
             if remaining_amount is not None:
                 total_remaining += remaining_amount
 
@@ -259,6 +283,7 @@ class OutstandingBalancesReport(models.AbstractModel):
                 'state_label': state_selection.get(contract.state, contract.state or '-'),
                 'final_amount': final_amount,
                 'paid_amount': paid_amount,
+                'deposit_held': deposit_held,
                 'remaining_amount': remaining_amount,
             })
 
@@ -271,6 +296,7 @@ class OutstandingBalancesReport(models.AbstractModel):
             'date_from': date_from,
             'date_to': date_to,
             'has_final_amount': has_final,
+            'has_paid_amount': has_paid,
             'has_remaining_amount': has_remaining,
             'has_contract_finance_fields': has_contract_finance_fields,
             'default_currency': default_currency,
@@ -278,6 +304,7 @@ class OutstandingBalancesReport(models.AbstractModel):
             'totals': {
                 'final_amount': total_final,
                 'paid_amount': total_paid,
+                'deposit_held': total_deposit_held,
                 'remaining_amount': total_remaining,
             },
         }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Deposit Refund / Application Report Template (Placeholder until model exists) -->
+    <!-- Deposit Refund / Application Report Template -->
     <template id="report_deposit_settlement">
         <t t-call="web.html_container">
             <t t-call="web.external_layout">
@@ -12,36 +12,216 @@
                         <div class="col-6">
                             <strong>Report Date:</strong>
                             <span t-out="report_date"/>
+                            <t t-if="date_from or date_to">
+                                <br/>
+                                <strong>Period:</strong>
+                                <span t-out="date_from or '-'"/> to <span t-out="date_to or '-'"/>
+                            </t>
+                        </div>
+                        <div class="col-6 text-end">
+                            <t t-if="state_filter">
+                                <strong>Status:</strong>
+                                <span t-out="state_labels.get(state_filter, state_filter)"/>
+                                <br/>
+                            </t>
+                            <t t-if="transaction_type_filter">
+                                <strong>Movement Type:</strong>
+                                <span t-out="type_labels.get(transaction_type_filter, transaction_type_filter)"/>
+                                <br/>
+                            </t>
+                            <strong>Total Movements:</strong>
+                            <span t-out="len(rows)"/>
                         </div>
                     </div>
 
-                    <div t-if="not model_exists" class="alert alert-warning" role="alert">
-                        <strong>Pending Model:</strong>
-                        <code>car.rental.deposit.settlement</code> is not yet implemented.
-                        This template is ready to be populated once the model and its fields are added.
-                    </div>
+                    <!-- Summary KPIs -->
+                    <table class="table table-sm table-bordered mb-4">
+                        <thead>
+                            <tr class="table-light">
+                                <th class="text-end">Deposit Received</th>
+                                <th class="text-end">Applied (Approved)</th>
+                                <th class="text-end">Refunded (Approved)</th>
+                                <th class="text-end">Reversed (Approved)</th>
+                                <th class="text-end">Available Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="text-end text-success">
+                                    <strong t-out="totals['deposit_received']"
+                                            t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </td>
+                                <td class="text-end">
+                                    <strong t-out="totals['contract_applied']"
+                                            t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </td>
+                                <td class="text-end text-danger">
+                                    <strong t-out="totals['contract_refunded']"
+                                            t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </td>
+                                <td class="text-end text-info">
+                                    <strong t-out="totals['contract_reversed']"
+                                            t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </td>
+                                <td class="text-end">
+                                    <strong t-out="totals['available']"
+                                            t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
 
-                    <!-- TODO: Map exact fields once car.rental.deposit.settlement is created -->
+                    <!-- Per-Contract Deposit Balance Summary -->
+                    <t t-if="contract_summaries">
+                        <h4 class="border-bottom pb-1 mb-2">Contract Deposit Summary</h4>
+                        <table class="table table-sm table-striped mb-4">
+                            <thead>
+                                <tr>
+                                    <th>Contract</th>
+                                    <th>Customer</th>
+                                    <th class="text-end">Deposit Received</th>
+                                    <th class="text-end">Approved Deductions</th>
+                                    <th class="text-end">Applied</th>
+                                    <th class="text-end">Refunded</th>
+                                    <th class="text-end">Reversed</th>
+                                    <th class="text-end">Available</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="contract_summaries" t-as="summary">
+                                    <t t-set="c" t-value="summary['contract']"/>
+                                    <tr>
+                                        <td><span t-out="c.name or '-'"/></td>
+                                        <td><span t-out="c.customer_id.name or '-'"/></td>
+                                        <td class="text-end">
+                                            <span t-out="summary['deposit_received']"
+                                                  t-options='{"widget": "monetary", "display_currency": summary["currency"]}'/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="summary['approved_deductions']"
+                                                  t-options='{"widget": "monetary", "display_currency": summary["currency"]}'/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="summary['applied']"
+                                                  t-options='{"widget": "monetary", "display_currency": summary["currency"]}'/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="summary['refunded']"
+                                                  t-options='{"widget": "monetary", "display_currency": summary["currency"]}'/>
+                                        </td>
+                                        <td class="text-end">
+                                            <span t-out="summary['reversed']"
+                                                  t-options='{"widget": "monetary", "display_currency": summary["currency"]}'/>
+                                        </td>
+                                        <td class="text-end">
+                                            <strong t-out="summary['available']"
+                                                    t-options='{"widget": "monetary", "display_currency": summary["currency"]}'/>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                            <tfoot class="table-light">
+                                <tr>
+                                    <td colspan="2" class="text-end"><strong>Totals</strong></td>
+                                    <td class="text-end">
+                                        <strong t-out="totals['deposit_received']"
+                                                t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                    </td>
+                                    <td class="text-end">
+                                        <strong t-out="totals['approved_deductions']"
+                                                t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                    </td>
+                                    <td class="text-end">
+                                        <strong t-out="totals['contract_applied']"
+                                                t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                    </td>
+                                    <td class="text-end">
+                                        <strong t-out="totals['contract_refunded']"
+                                                t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                    </td>
+                                    <td class="text-end">
+                                        <strong t-out="totals['contract_reversed']"
+                                                t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                    </td>
+                                    <td class="text-end">
+                                        <strong t-out="totals['available']"
+                                                t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </t>
+
+                    <!-- Settlement Movements Detail -->
+                    <h4 class="border-bottom pb-1 mb-2">Settlement Movements</h4>
                     <table class="table table-sm table-striped">
                         <thead>
                             <tr>
+                                <th>Date</th>
                                 <th>Reference</th>
                                 <th>Contract</th>
                                 <th>Customer</th>
-                                <th>Date</th>
-                                <th>Settlement Type</th>
+                                <th>Type</th>
+                                <th>Deduction / Reversal</th>
+                                <th>Deposit Payment</th>
+                                <th>Reason</th>
+                                <th>Approved By</th>
                                 <th>Status</th>
                                 <th class="text-end">Amount</th>
                             </tr>
                         </thead>
                         <tbody>
+                            <t t-foreach="rows" t-as="row">
+                                <t t-set="s" t-value="row['settlement']"/>
+                                <tr>
+                                    <td><span t-out="s.date or '-'"/></td>
+                                    <td><span t-out="s.reference or '-'"/></td>
+                                    <td><span t-out="s.contract_id.name or '-'"/></td>
+                                    <td><span t-out="s.contract_id.customer_id.name or '-'"/></td>
+                                    <td>
+                                        <span t-if="s.transaction_type == 'apply'" class="badge text-bg-primary" t-out="row['type_label']"/>
+                                        <span t-elif="s.transaction_type == 'refund'" class="badge text-bg-danger" t-out="row['type_label']"/>
+                                        <span t-else="" class="badge text-bg-info" t-out="row['type_label']"/>
+                                    </td>
+                                    <td><span t-out="row['link_label']"/></td>
+                                    <td><span t-out="s.payment_id.name or '-'"/></td>
+                                    <td><span t-out="s.reason or '-'"/></td>
+                                    <td><span t-out="s.user_id.name or '-'"/></td>
+                                    <td>
+                                        <span t-if="s.state == 'approved'" class="badge text-bg-success" t-out="row['state_label']"/>
+                                        <span t-elif="s.state == 'pending'" class="badge text-bg-warning" t-out="row['state_label']"/>
+                                        <span t-elif="s.state == 'rejected'" class="badge text-bg-danger" t-out="row['state_label']"/>
+                                        <span t-else="" class="badge text-bg-secondary" t-out="row['state_label']"/>
+                                    </td>
+                                    <td class="text-end">
+                                        <span t-out="row['signed_amount']"
+                                              t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
+                                    </td>
+                                </tr>
+                            </t>
                             <tr t-if="not rows">
-                                <td colspan="7" class="text-center text-muted">
-                                    No deposit settlement records available yet.
+                                <td colspan="11" class="text-center text-muted">
+                                    No deposit settlement movements found for the selected criteria.
                                 </td>
                             </tr>
                         </tbody>
+                        <tfoot t-if="rows">
+                            <tr class="table-light">
+                                <td colspan="10" class="text-end">
+                                    <strong>Net Approved Movements (Applied + Refunded - Reversed)</strong>
+                                </td>
+                                <td class="text-end">
+                                    <strong t-out="totals['net_movement']"
+                                            t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </td>
+                            </tr>
+                        </tfoot>
                     </table>
+                    <p t-if="rows" class="small text-muted">
+                        Note: In the movements table, negative amounts reduce the held deposit balance
+                        (Apply / Refund), and positive amounts restore it (Reversal). Only
+                        <strong>Approved</strong> movements are included in totals and available balances.
+                    </p>
                 </div>
             </t>
         </t>

@@ -29,23 +29,45 @@
                         </div>
                     </div>
 
-                    <div t-if="not has_refund_field" class="alert alert-info" role="alert">
-                        <strong>Note:</strong> Refund classification field is not yet present on
-                        <code>car_rental.payment</code>. Current entries are shown as
-                        <strong>Receipts</strong>. Once refund / deposit settlement fields are
-                        added, <strong>Refunds</strong> will be separated automatically.
+                    <div t-if="excluded_count" class="alert alert-info py-2" role="alert">
+                        <strong>Note:</strong>
+                        <span t-out="excluded_count"/> draft/cancelled payment(s) are shown below
+                        for audit visibility but excluded from confirmed totals.
+                        Approved deposit refunds and refund reversals are pulled from
+                        <code>car_rental.deposit.settlement</code>.
+                    </div>
+                    <div t-else="" class="alert alert-light border py-2 small" role="alert">
+                        Totals include <strong>Confirmed</strong> payments from
+                        <code>car_rental.payment</code> and <strong>Approved</strong> deposit
+                        refunds (net of refund reversals) from
+                        <code>car_rental.deposit.settlement</code>.
                     </div>
 
                     <table class="table table-sm table-bordered mb-3">
                         <thead>
                             <tr class="table-light">
+                                <th class="text-end">Rental Receipts</th>
+                                <th class="text-end">Security Deposits</th>
+                                <th class="text-end">Other Receipts</th>
                                 <th class="text-end">Total Receipts</th>
-                                <th class="text-end">Total Refunds</th>
+                                <th class="text-end">Total Refunds (Net)</th>
                                 <th class="text-end">Net Total</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr>
+                                <td class="text-end">
+                                    <span t-out="totals['rental_receipts']"
+                                          t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </td>
+                                <td class="text-end">
+                                    <span t-out="totals['deposit_receipts']"
+                                          t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </td>
+                                <td class="text-end">
+                                    <span t-out="totals['other_receipts']"
+                                          t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </td>
                                 <td class="text-end text-success">
                                     <strong t-out="totals['receipts']"
                                             t-options='{"widget": "monetary", "display_currency": default_currency}'/>
@@ -72,26 +94,26 @@
                                 <th>Category</th>
                                 <th>Type</th>
                                 <th>Method</th>
-                                <th>Ext. Ref</th>
+                                <th>Ext. Ref / Payment</th>
                                 <th>Status</th>
                                 <th class="text-end">Amount</th>
                             </tr>
                         </thead>
                         <tbody>
                             <t t-foreach="rows" t-as="row">
-                                <t t-set="payment" t-value="row['payment']"/>
                                 <tr>
-                                    <td><span t-out="payment.name or '-'"/></td>
-                                    <td><span t-out="payment.payment_date or '-'"/></td>
-                                    <td><span t-out="payment.contract_id.name or '-'"/></td>
-                                    <td><span t-out="payment.customer_id.name or '-'"/></td>
+                                    <td><span t-out="row['reference']"/></td>
+                                    <td><span t-out="row['date']"/></td>
+                                    <td><span t-out="row['contract_name']"/></td>
+                                    <td><span t-out="row['customer_name']"/></td>
                                     <td>
-                                        <span t-if="row['is_refund']" class="badge text-bg-danger">Refund</span>
+                                        <span t-if="row['category'] == 'refund'" class="badge text-bg-danger">Refund</span>
+                                        <span t-elif="row['category'] == 'refund_reversal'" class="badge text-bg-info">Reversal</span>
                                         <span t-else="" class="badge text-bg-success">Receipt</span>
                                     </td>
                                     <td><span t-out="row['type_label']"/></td>
                                     <td><span t-out="row['method_label']"/></td>
-                                    <td><span t-out="payment.reference or '-'"/></td>
+                                    <td><span t-out="row['ext_ref']"/></td>
                                     <td><span t-out="row['state_label']"/></td>
                                     <td class="text-end">
                                         <span t-out="row['signed_amount']"
@@ -101,7 +123,7 @@
                             </t>
                             <tr t-if="not rows">
                                 <td colspan="10" class="text-center text-muted">
-                                    No payments found for the selected criteria.
+                                    No payments or deposit refunds found for the selected criteria.
                                 </td>
                             </tr>
                         </tbody>
