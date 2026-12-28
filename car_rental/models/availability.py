@@ -1,6 +1,5 @@
 from odoo import _, api, models
-from odoo.exceptions import ValidationError
-
+from odoo.exceptions import UserError, ValidationError
 # Draft مش موجود هنا: الحجز بيتعمل له line عند التأكيد بس
 ACTIVE_LINE_STATES = ('reserved', 'active')
 
@@ -40,4 +39,46 @@ class Availability(models.AbstractModel):
                 d2=conflict.date_to,
             ))
         return True
-    
+
+
+    @api.model
+    def _lock_vehicles(self, vehicles):
+        """Lock the vehicles before inspection and booking, to ensure that two people don't book the same vehicle at the exact same moment."""
+        if not vehicles:
+            return
+        ids = tuple(sorted(vehicles.ids))   # نفس الترتيب دايمًا لتجنب deadlock
+        cr = self.env.cr
+        cr.execute(
+            "SELECT id FROM fleet_vehicle WHERE id IN %s ORDER BY id FOR NO KEY UPDATE",
+            (ids,),
+        )
+        # UPDATE حقيقي: بيخلي العملية المتزامنة تفشل وOdoo يعيدها فتشوف الحجز الأول
+        cr.execute(
+            "UPDATE fleet_vehicle SET write_date = write_date WHERE id IN %s",
+            (ids,),
+        )
+
+    @api.model
+    def _check_handover(self, vehicle, line):
+        """Prevent the handover if the previous customer has not yet returned the vehicle."""
+        previous = self.env['car_rental.contract.vehicle.line'].sudo().search([
+            ('vehicle_id', '=', vehicle.id),
+            ('state', '=', 'active'),
+            ('id', '!=', line.id),
+        ], limit=1)
+        if previous:
+            raise UserError(_(
+                "%(vehicle)s has not been returned from %(contract)s yet. "
+                "Return or Swap it first.",
+                vehicle=vehicle.display_name,
+                contract=previous.contract_id.display_name,
+            ))
+        return True
+
+    # @api.constrains('vehicle_id', 'date_from', 'date_to', 'state')
+    # def _check_no_overlap(self):
+    #     service = self.env['car_rental.availability']
+    #     for line in self.filtered(lambda l: l.state in ('reserved', 'active')):
+    #         service._check_available(
+    #             line.vehicle_id, line.date_from, line.date_to,
+    #             exclude_lines=line)
