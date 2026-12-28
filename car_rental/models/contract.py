@@ -16,13 +16,25 @@ class Contract(models.Model):
     )
     customer_id = fields.Many2one("res.partner", string="Customer")
     driver_id = fields.Many2one("res.partner", string="Driver")
-    car_id = fields.Many2one("fleet.vehicle", string="Vehicle")
-    original_vehicle_id = fields.Many2one("fleet.vehicle", string="Car")
+    car_id = fields.Many2one(
+        "fleet.vehicle",
+        string="Vehicle",
+        domain=[("rental_state", "=", "available")],
+    )
+    original_vehicle_id = fields.Many2one(
+        "fleet.vehicle",
+        string="Car",
+        domain=[("rental_state", "=", "available")],
+    )
     start_date = fields.Date(string="Rental Start", required=True, traking=True)
     end_date = fields.Date(string="Rental End", required=True, traking=True)
+    period = fields.Integer(string="Rental Period (Days)", compute="_compute_period")
+
     actual_return_date = fields.Date(string="Return Date", readonly=True)
     extra_charges = fields.Integer(string="Extra Charges")
-    price = fields.Integer(string="Price", traking=True)
+    amount = fields.Integer(
+        string="Amount", readonly=True, compute="_compute_total_rental_amount"
+    )
     state = fields.Selection(
         [
             ("draft", "Draft"),
@@ -36,10 +48,8 @@ class Contract(models.Model):
         default="draft",
         tracking=True,
     )
-    remaining_amount= fields.Monetary(
-        string='Remaining Amount',
-        currency_field='currency_id',
-        required=True
+    remaining_amount = fields.Monetary(
+        string="Remaining Amount", currency_field="currency_id", required=True
     )
     notes = fields.Text(string="Notes")
     return_notes = fields.Text(string="Notes on the state of return")
@@ -60,8 +70,7 @@ class Contract(models.Model):
         for vals in vals_list:
             if vals.get("name", "New") == "New":
                 vals["name"] = (
-                    self.env["ir.sequence"].next_by_code("car.rental.contract")
-                    or "New"
+                    self.env["ir.sequence"].next_by_code("car.rental.contract") or "New"
                 )
             if vals.get("state", "draft") == "draft":
                 vals.update(
@@ -70,6 +79,19 @@ class Contract(models.Model):
                     confirmed_at=fields.Datetime.now(),
                 )
         return super().create(vals_list)
+
+    @api.depends("car_id.daily_rental_rate", "period")
+    def _compute_total_rental_amount(self):
+        for record in self:
+            record.amount = record.car_id.daily_rental_rate * record.period
+
+    @api.depends("start_date", "end_date")
+    def _compute_period(self):
+        for record in self:
+            if record.start_date and record.end_date:
+                record.period = (record.end_date - record.start_date).days
+            else:
+                record.period = 0
 
     @api.constrains("car_id", "start_date", "end_date", "state")
     def _check_vehicle_availability(self):
@@ -130,3 +152,9 @@ class Contract(models.Model):
                     raise ValidationError(
                         "Rental End Date must be after Rental Start Date."
                     )
+
+    @api.constrains("car_id", "original_vehicle_id")
+    def _check_vehicle_availability(self):
+        for record in self:
+            if record.original_vehicle_id.rental_state != "available":
+                raise ValidationError("You can only select available cars.")
