@@ -33,10 +33,11 @@
         "views/deposit_deduction_views.xml",
         "views/deposit_settlement_views.xml",
         "views/car_views.xml",
-        "views/menu.xml",
         "views/res_partner_views.xml",
         "views/customer_document_views.xml",
-         "views/maintenance_views.xml",
+        "views/maintenance_views.xml",
+        "views/menu.xml",
+     
         # "views/payment_views.xml",
         # "views/payment_method_views.xml",
         # "reports/contract_report.xml",
