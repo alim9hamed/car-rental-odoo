@@ -11,11 +11,12 @@
                     <div class="row mb-3">
                         <div class="col-6">
                             <strong>Report Date:</strong>
-                            <span t-out="report_date"/>
+                            <span style="white-space: nowrap;" t-out="report_date"/>
                             <t t-if="date_from or date_to">
                                 <br/>
                                 <strong>Period:</strong>
-                                <span t-out="date_from or '-'"/> to <span t-out="date_to or '-'"/>
+                                <span style="white-space: nowrap;" t-out="date_from or '-'"/> to
+                                <span style="white-space: nowrap;" t-out="date_to or '-'"/>
                             </t>
                         </div>
                         <div class="col-6 text-end">
@@ -29,18 +30,15 @@
                         </div>
                     </div>
 
-                    <div t-if="excluded_count" class="alert alert-info py-2" role="alert">
+                    <div t-if="excluded_count" class="alert alert-info py-2 small" role="alert">
                         <strong>Note:</strong>
-                        <span t-out="excluded_count"/> draft/cancelled payment(s) are shown below
-                        for audit visibility but excluded from confirmed totals.
-                        Approved deposit refunds and refund reversals are pulled from
-                        <code>car_rental.deposit.settlement</code>.
+                        <span t-out="excluded_count"/> draft or cancelled payment(s) are shown below
+                        for reference and excluded from confirmed totals.
+                        Approved deposit refunds (net of refund reversals) are included in totals.
                     </div>
                     <div t-else="" class="alert alert-light border py-2 small" role="alert">
-                        Totals include <strong>Confirmed</strong> payments from
-                        <code>car_rental.payment</code> and <strong>Approved</strong> deposit
-                        refunds (net of refund reversals) from
-                        <code>car_rental.deposit.settlement</code>.
+                        Totals include <strong>Confirmed</strong> payments and <strong>Approved</strong>
+                        deposit refunds (net of refund reversals).
                     </div>
 
                     <table class="table table-sm table-bordered mb-3">
@@ -56,27 +54,27 @@
                         </thead>
                         <tbody>
                             <tr>
-                                <td class="text-end">
+                                <td class="text-end" style="white-space: nowrap;">
                                     <span t-out="totals['rental_receipts']"
                                           t-options='{"widget": "monetary", "display_currency": default_currency}'/>
                                 </td>
-                                <td class="text-end">
+                                <td class="text-end" style="white-space: nowrap;">
                                     <span t-out="totals['deposit_receipts']"
                                           t-options='{"widget": "monetary", "display_currency": default_currency}'/>
                                 </td>
-                                <td class="text-end">
+                                <td class="text-end" style="white-space: nowrap;">
                                     <span t-out="totals['other_receipts']"
                                           t-options='{"widget": "monetary", "display_currency": default_currency}'/>
                                 </td>
-                                <td class="text-end text-success">
+                                <td class="text-end" style="white-space: nowrap; color: #198754;">
                                     <strong t-out="totals['receipts']"
                                             t-options='{"widget": "monetary", "display_currency": default_currency}'/>
                                 </td>
-                                <td class="text-end text-danger">
+                                <td class="text-end" style="white-space: nowrap; color: #dc3545;">
                                     <strong t-out="totals['refunds']"
                                             t-options='{"widget": "monetary", "display_currency": default_currency}'/>
                                 </td>
-                                <td class="text-end">
+                                <td class="text-end" style="white-space: nowrap;">
                                     <strong t-out="totals['net']"
                                             t-options='{"widget": "monetary", "display_currency": default_currency}'/>
                                 </td>
@@ -88,7 +86,7 @@
                         <thead>
                             <tr>
                                 <th>Reference</th>
-                                <th>Date</th>
+                                <th style="white-space: nowrap;">Date</th>
                                 <th>Contract</th>
                                 <th>Customer</th>
                                 <th>Category</th>
@@ -103,19 +101,19 @@
                             <t t-foreach="rows" t-as="row">
                                 <tr>
                                     <td><span t-out="row['reference']"/></td>
-                                    <td><span t-out="row['date']"/></td>
+                                    <td style="white-space: nowrap;"><span t-out="row['date']"/></td>
                                     <td><span t-out="row['contract_name']"/></td>
                                     <td><span t-out="row['customer_name']"/></td>
-                                    <td>
-                                        <span t-if="row['category'] == 'refund'" class="badge text-bg-danger">Refund</span>
-                                        <span t-elif="row['category'] == 'refund_reversal'" class="badge text-bg-info">Reversal</span>
-                                        <span t-else="" class="badge text-bg-success">Receipt</span>
+                                    <td style="white-space: nowrap;">
+                                        <span t-if="row['category'] == 'refund'" style="color: #dc3545; font-weight: bold;">Refund</span>
+                                        <span t-elif="row['category'] == 'refund_reversal'" style="color: #0d6efd; font-weight: bold;">Refund Reversal</span>
+                                        <span t-else="" style="color: #198754; font-weight: bold;">Receipt</span>
                                     </td>
                                     <td><span t-out="row['type_label']"/></td>
                                     <td><span t-out="row['method_label']"/></td>
                                     <td><span t-out="row['ext_ref']"/></td>
                                     <td><span t-out="row['state_label']"/></td>
-                                    <td class="text-end">
+                                    <td class="text-end" style="white-space: nowrap;">
                                         <span t-out="row['signed_amount']"
                                               t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
                                     </td>

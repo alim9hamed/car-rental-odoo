@@ -11,11 +11,12 @@
                     <div class="row mb-3">
                         <div class="col-6">
                             <strong>Report Date:</strong>
-                            <span t-out="report_date"/>
+                            <span style="white-space: nowrap;" t-out="report_date"/>
                             <t t-if="date_from or date_to">
                                 <br/>
                                 <strong>Period:</strong>
-                                <span t-out="date_from or '-'"/> to <span t-out="date_to or '-'"/>
+                                <span style="white-space: nowrap;" t-out="date_from or '-'"/> to
+                                <span style="white-space: nowrap;" t-out="date_to or '-'"/>
                             </t>
                         </div>
                         <div class="col-6 text-end">
@@ -56,9 +57,9 @@
                                         <th>Contract</th>
                                         <th>Vehicle</th>
                                         <th>Plate</th>
-                                        <th>Start Date</th>
-                                        <th>End Date</th>
-                                        <th>Actual Return</th>
+                                        <th style="white-space: nowrap;">Start Date</th>
+                                        <th style="white-space: nowrap;">End Date</th>
+                                        <th style="white-space: nowrap;">Actual Return</th>
                                         <th>State</th>
                                     </tr>
                                 </thead>
@@ -69,9 +70,9 @@
                                             <td><span t-out="contract.name or '-'"/></td>
                                             <td><span t-out="contract.car_id.name or '-'"/></td>
                                             <td><span t-out="contract.car_id.license_plate or '-'"/></td>
-                                            <td><span t-out="contract.start_date or '-'"/></td>
-                                            <td><span t-out="contract.end_date or '-'"/></td>
-                                            <td><span t-out="contract.actual_return_date or '-'"/></td>
+                                            <td style="white-space: nowrap;"><span t-out="contract.start_date or '-'"/></td>
+                                            <td style="white-space: nowrap;"><span t-out="contract.end_date or '-'"/></td>
+                                            <td style="white-space: nowrap;"><span t-out="contract.actual_return_date or '-'"/></td>
                                             <td><span t-out="c_row['state_label']"/></td>
                                         </tr>
                                     </t>

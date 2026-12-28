@@ -1,6 +1,19 @@
 from datetime import timedelta
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError
+
+FINANCIAL_GROUPS = (
+    'car_rental.group_agent',
+    'car_rental.group_rental_cashier',
+    'car_rental.group_rental_manager',
+    'car_rental.group_rental_admin',
+    'base.group_system',
+)
+
+
+def _user_can_view_finance(env):
+    return any(env.user.has_group(group) for group in FINANCIAL_GROUPS)
 
 
 class RentalContractsReport(models.AbstractModel):
@@ -14,6 +27,8 @@ class RentalContractsReport(models.AbstractModel):
 
         date_from = fields.Date.to_date(data['date_from']) if data.get('date_from') else False
         date_to = fields.Date.to_date(data['date_to']) if data.get('date_to') else False
+        if date_from and date_to and date_to < date_from:
+            date_from, date_to = date_to, date_from
         state_filter = data.get('state')
         customer_id = data.get('customer_id')
         vehicle_id = data.get('vehicle_id')
@@ -23,9 +38,9 @@ class RentalContractsReport(models.AbstractModel):
         else:
             domain = []
             if date_from:
-                domain.append(('start_date', '>=', date_from))
+                domain.append(('end_date', '>=', date_from))
             if date_to:
-                domain.append(('end_date', '<=', date_to))
+                domain.append(('start_date', '<=', date_to))
             if state_filter:
                 domain.append(('state', '=', state_filter))
             if customer_id:
@@ -35,21 +50,53 @@ class RentalContractsReport(models.AbstractModel):
             contracts = Contract.search(domain, order='start_date desc, name desc')
 
         state_selection = dict(Contract._fields['state'].selection)
-        has_price = 'price' in Contract._fields
-        has_final = 'final_amount' in Contract._fields
-        has_remaining = 'remaining_amount' in Contract._fields
-        has_finance_fields = has_final or has_remaining or has_price
-
+        can_view_finance = _user_can_view_finance(self.env)
         default_currency = self.env.company.currency_id
+        Payment = self.env['car_rental.payment']
+        Settlement = self.env['car_rental.deposit.settlement']
+        has_final = 'final_amount' in Contract._fields
+        has_paid = 'paid_amount' in Contract._fields
+
         rows = []
         for contract in contracts:
+            final_amount = None
+            remaining_amount = None
+            if can_view_finance:
+                final_amount = (
+                    (contract.final_amount or 0.0)
+                    if has_final
+                    else ((contract.price or 0.0) + (contract.extra_charges or 0.0))
+                )
+                if has_paid:
+                    paid_amount = contract.paid_amount or 0.0
+                else:
+                    paid_amount = sum(Payment.search([
+                        ('contract_id', '=', contract.id),
+                        ('state', '=', 'confirmed'),
+                        ('payment_type', '!=', 'deposit'),
+                    ]).mapped('amount'))
+                approved_settlements = Settlement.search([
+                    ('contract_id', '=', contract.id),
+                    ('bucket', '=', 'deposit'),
+                    ('state', '=', 'approved'),
+                ])
+                applied_rental = sum(approved_settlements.filtered(
+                    lambda s: s.transaction_type == 'apply' and s.deduction_id.deduction_type == 'rental_balance'
+                ).mapped('amount'))
+                reversed_rental = sum(approved_settlements.filtered(
+                    lambda s: (
+                        s.transaction_type == 'reversal'
+                        and s.reversal_of_id.transaction_type == 'apply'
+                        and s.reversal_of_id.deduction_id.deduction_type == 'rental_balance'
+                    )
+                ).mapped('amount'))
+                remaining_amount = final_amount - paid_amount - (applied_rental - reversed_rental)
             rows.append({
                 'contract': contract,
                 'currency': contract.currency_id or default_currency,
                 'state_label': state_selection.get(contract.state, contract.state or '-'),
-                'price': contract.price if has_price else None,
-                'final_amount': contract.final_amount if has_final else None,
-                'remaining_amount': contract.remaining_amount if has_remaining else None,
+                'final_amount': final_amount,
+                'remaining_amount': remaining_amount,
             })
 
         return {
@@ -62,10 +109,7 @@ class RentalContractsReport(models.AbstractModel):
             'date_to': date_to,
             'state_filter': state_filter,
             'state_labels': state_selection,
-            'has_price': has_price,
-            'has_final_amount': has_final,
-            'has_remaining_amount': has_remaining,
-            'has_finance_fields': has_finance_fields,
+            'can_view_finance': can_view_finance,
             'rows': rows,
         }
 
@@ -86,7 +130,8 @@ class UpcomingReturnsReport(models.AbstractModel):
             if data.get('date_to')
             else today + timedelta(days=7)
         )
-        state_filter = data.get('state')
+        if date_to < date_from:
+            date_from, date_to = date_to, date_from
         customer_id = data.get('customer_id')
         vehicle_id = data.get('vehicle_id')
 
@@ -94,14 +139,11 @@ class UpcomingReturnsReport(models.AbstractModel):
             contracts = Contract.browse(docids).exists().filtered(
                 lambda c: c.state == 'ongoing' and c.end_date and date_from <= c.end_date <= date_to
             )
-            if not contracts:
-                # Fallback to explicitly selected records if user selected specific contracts
-                contracts = Contract.browse(docids).exists()
         else:
             domain = [
                 ('end_date', '>=', date_from),
                 ('end_date', '<=', date_to),
-                ('state', '=', state_filter if state_filter else 'ongoing'),
+                ('state', '=', 'ongoing'),
             ]
             if customer_id:
                 domain.append(('customer_id', '=', customer_id))
@@ -143,6 +185,8 @@ class OverdueRentalsReport(models.AbstractModel):
         today = fields.Date.context_today(self)
         date_from = fields.Date.to_date(data['date_from']) if data.get('date_from') else False
         date_to = fields.Date.to_date(data['date_to']) if data.get('date_to') else False
+        if date_from and date_to and date_to < date_from:
+            date_from, date_to = date_to, date_from
         customer_id = data.get('customer_id')
         vehicle_id = data.get('vehicle_id')
 
@@ -194,6 +238,9 @@ class OutstandingBalancesReport(models.AbstractModel):
 
     @api.model
     def _get_report_values(self, docids, data=None):
+        if not _user_can_view_finance(self.env):
+            raise AccessError(_("You do not have permission to view financial reports."))
+
         data = data or {}
         Contract = self.env['car_rental.contract']
         Payment = self.env['car_rental.payment']
@@ -201,18 +248,23 @@ class OutstandingBalancesReport(models.AbstractModel):
 
         date_from = fields.Date.to_date(data['date_from']) if data.get('date_from') else False
         date_to = fields.Date.to_date(data['date_to']) if data.get('date_to') else False
+        if date_from and date_to and date_to < date_from:
+            date_from, date_to = date_to, date_from
         state_filter = data.get('state')
         customer_id = data.get('customer_id')
         vehicle_id = data.get('vehicle_id')
+        only_outstanding = data.get('only_outstanding', True)
 
         if docids:
-            contracts = Contract.browse(docids).exists()
+            contracts = Contract.browse(docids).exists().filtered(
+                lambda c: c.state not in ('draft', 'cancelled')
+            )
         else:
-            domain = [('state', '!=', 'cancelled')]
+            domain = [('state', 'not in', ('draft', 'cancelled'))]
             if date_from:
-                domain.append(('start_date', '>=', date_from))
+                domain.append(('end_date', '>=', date_from))
             if date_to:
-                domain.append(('end_date', '<=', date_to))
+                domain.append(('start_date', '<=', date_to))
             if state_filter:
                 domain.append(('state', '=', state_filter))
             if customer_id:
@@ -221,14 +273,12 @@ class OutstandingBalancesReport(models.AbstractModel):
                 domain.append(('car_id', '=', vehicle_id))
             contracts = Contract.search(domain, order='start_date desc, name desc')
 
-        has_final = 'final_amount' in Contract._fields
-        has_paid = 'paid_amount' in Contract._fields
-        has_remaining = 'remaining_amount' in Contract._fields
-        has_contract_finance_fields = has_final and has_paid and has_remaining
-
         state_selection = dict(Contract._fields['state'].selection)
         default_currency = self.env.company.currency_id
+        has_final = 'final_amount' in Contract._fields
+        has_paid = 'paid_amount' in Contract._fields
 
+        included_contracts = Contract.browse()
         rows = []
         total_final = 0.0
         total_paid = 0.0
@@ -236,17 +286,20 @@ class OutstandingBalancesReport(models.AbstractModel):
         total_remaining = 0.0
 
         for contract in contracts:
-            final_amount = contract.final_amount if has_final else None
             confirmed_payments = Payment.search([
                 ('contract_id', '=', contract.id),
                 ('state', '=', 'confirmed'),
             ])
-            if has_paid:
-                paid_amount = contract.paid_amount
-            else:
-                paid_amount = sum(
-                    confirmed_payments.filtered(lambda p: p.payment_type != 'deposit').mapped('amount')
-                )
+            final_amount = (
+                (contract.final_amount or 0.0)
+                if has_final
+                else ((contract.price or 0.0) + (contract.extra_charges or 0.0))
+            )
+            paid_amount = (
+                (contract.paid_amount or 0.0)
+                if has_paid
+                else sum(confirmed_payments.filtered(lambda p: p.payment_type != 'deposit').mapped('amount'))
+            )
 
             deposit_received = sum(
                 confirmed_payments.filtered(lambda p: p.payment_type == 'deposit').mapped('amount')
@@ -264,18 +317,26 @@ class OutstandingBalancesReport(models.AbstractModel):
             )
             deposit_held = deposit_received - deposit_spent + deposit_restored
 
-            remaining_amount = contract.remaining_amount if has_remaining else None
+            applied_rental = sum(approved_settlements.filtered(
+                lambda s: s.transaction_type == 'apply' and s.deduction_id.deduction_type == 'rental_balance'
+            ).mapped('amount'))
+            reversed_rental = sum(approved_settlements.filtered(
+                lambda s: (
+                    s.transaction_type == 'reversal'
+                    and s.reversal_of_id.transaction_type == 'apply'
+                    and s.reversal_of_id.deduction_id.deduction_type == 'rental_balance'
+                )
+            ).mapped('amount'))
+            remaining_amount = final_amount - paid_amount - (applied_rental - reversed_rental)
 
-            if has_remaining and not docids and data.get('only_outstanding', True):
-                if (remaining_amount or 0.0) <= 0:
-                    continue
+            if only_outstanding and remaining_amount <= 0:
+                continue
 
-            if final_amount is not None:
-                total_final += final_amount
-            total_paid += paid_amount or 0.0
+            included_contracts |= contract
+            total_final += final_amount
+            total_paid += paid_amount
             total_deposit_held += deposit_held
-            if remaining_amount is not None:
-                total_remaining += remaining_amount
+            total_remaining += remaining_amount
 
             rows.append({
                 'contract': contract,
@@ -288,17 +349,13 @@ class OutstandingBalancesReport(models.AbstractModel):
             })
 
         return {
-            'doc_ids': contracts.ids,
+            'doc_ids': included_contracts.ids,
             'doc_model': 'car_rental.contract',
-            'docs': contracts,
+            'docs': included_contracts,
             'data': data,
             'report_date': fields.Date.context_today(self),
             'date_from': date_from,
             'date_to': date_to,
-            'has_final_amount': has_final,
-            'has_paid_amount': has_paid,
-            'has_remaining_amount': has_remaining,
-            'has_contract_finance_fields': has_contract_finance_fields,
             'default_currency': default_currency,
             'rows': rows,
             'totals': {

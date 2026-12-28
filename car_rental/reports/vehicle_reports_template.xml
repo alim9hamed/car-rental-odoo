@@ -11,11 +11,15 @@
                     <div class="row mb-3">
                         <div class="col-6">
                             <strong>Report Date:</strong>
-                            <span t-out="report_date"/>
-                            <t t-if="date_from or date_to">
-                                <br/>
-                                <strong>Period:</strong>
-                                <span t-out="date_from or '-'"/> to <span t-out="date_to or '-'"/>
+                            <span style="white-space: nowrap;" t-out="report_date"/>
+                            <br/>
+                            <strong>Availability Period:</strong>
+                            <t t-if="date_from == date_to">
+                                <span style="white-space: nowrap;" t-out="date_from"/>
+                            </t>
+                            <t t-else="">
+                                <span style="white-space: nowrap;" t-out="date_from"/> to
+                                <span style="white-space: nowrap;" t-out="date_to"/>
                             </t>
                         </div>
                         <div class="col-6 text-end">
@@ -59,8 +63,8 @@
                                 <th>Model Year</th>
                                 <th class="text-end">Daily Rate</th>
                                 <th>Status</th>
-                                <th>Available Now</th>
-                                <th t-if="date_from and date_to">Period Status</th>
+                                <th>Available</th>
+                                <th>Active / Conflicting Contracts</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -71,29 +75,24 @@
                                     <td><span t-out="vehicle.name or vehicle.display_name"/></td>
                                     <td><span t-out="vehicle.license_plate or '-'"/></td>
                                     <td><span t-out="vehicle.model_year or '-'"/></td>
-                                    <td class="text-end">
+                                    <td class="text-end" style="white-space: nowrap;">
                                         <span t-out="vehicle.daily_rental_rate"
                                               t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
                                     </td>
                                     <td><span t-out="row['state_label']"/></td>
                                     <td>
-                                        <span t-if="row['is_available']" class="text-success">Yes</span>
-                                        <span t-else="" class="text-danger">No</span>
+                                        <span t-if="row['is_available']" style="color: #198754; font-weight: bold;">Yes</span>
+                                        <span t-else="" style="color: #dc3545; font-weight: bold;">No</span>
                                     </td>
-                                    <td t-if="date_from and date_to">
-                                        <span t-if="row['period_available']" class="text-success">Available</span>
-                                        <span t-else="" class="text-danger">Unavailable</span>
-                                        <t t-if="row['conflicting_contracts']">
-                                            <br/>
-                                            <small class="text-muted">
-                                                (<span t-out="', '.join(row['conflicting_contracts'].mapped('name'))"/>)
-                                            </small>
-                                        </t>
+                                    <td>
+                                        <span t-if="row['conflicting_contracts']"
+                                              t-out="', '.join(row['conflicting_contracts'].mapped('name'))"/>
+                                        <span t-else="">-</span>
                                     </td>
                                 </tr>
                             </t>
                             <tr t-if="not rows">
-                                <td t-att-colspan="8 if (date_from and date_to) else 7" class="text-center text-muted">
+                                <td colspan="8" class="text-center text-muted">
                                     No vehicles found for the selected criteria.
                                 </td>
                             </tr>
@@ -115,18 +114,19 @@
                     <div class="row mb-3">
                         <div class="col-6">
                             <strong>Period:</strong>
-                            <span t-out="date_from"/> to <span t-out="date_to"/>
+                            <span style="white-space: nowrap;" t-out="date_from"/> to
+                            <span style="white-space: nowrap;" t-out="date_to"/>
                             (<span t-out="period_days"/> days)
                         </div>
                         <div class="col-6 text-end">
                             <strong>Report Date:</strong>
-                            <span t-out="report_date"/>
+                            <span style="white-space: nowrap;" t-out="report_date"/>
                         </div>
                     </div>
 
                     <div class="alert alert-warning" role="alert">
                         <strong>Note:</strong> Provisional formula applied:
-                        <code>Utilization (%) = (Rented Days / Available Fleet Days) × 100</code>.
+                        Utilization (%) = (Rented Days / Available Fleet Days) × 100.
                         Pending final business approval before delivery.
                     </div>
 

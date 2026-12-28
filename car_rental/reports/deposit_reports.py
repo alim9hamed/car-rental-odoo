@@ -1,4 +1,7 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError
+
+from .contract_reports import _user_can_view_finance
 
 
 class DepositSettlementReport(models.AbstractModel):
@@ -7,6 +10,9 @@ class DepositSettlementReport(models.AbstractModel):
 
     @api.model
     def _get_report_values(self, docids, data=None):
+        if not _user_can_view_finance(self.env):
+            raise AccessError(_("You do not have permission to view financial reports."))
+
         data = data or {}
         Settlement = self.env['car_rental.deposit.settlement']
         Payment = self.env['car_rental.payment']
@@ -14,6 +20,8 @@ class DepositSettlementReport(models.AbstractModel):
 
         date_from = fields.Date.to_date(data['date_from']) if data.get('date_from') else False
         date_to = fields.Date.to_date(data['date_to']) if data.get('date_to') else False
+        if date_from and date_to and date_to < date_from:
+            date_from, date_to = date_to, date_from
         state_filter = data.get('state')
         transaction_type_filter = data.get('transaction_type')
         customer_id = data.get('customer_id')

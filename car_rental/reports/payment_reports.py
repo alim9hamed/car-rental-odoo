@@ -1,4 +1,7 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError
+
+from .contract_reports import _user_can_view_finance
 
 
 class PaymentRegisterReport(models.AbstractModel):
@@ -7,12 +10,17 @@ class PaymentRegisterReport(models.AbstractModel):
 
     @api.model
     def _get_report_values(self, docids, data=None):
+        if not _user_can_view_finance(self.env):
+            raise AccessError(_("You do not have permission to view financial reports."))
+
         data = data or {}
         Payment = self.env['car_rental.payment']
         Settlement = self.env['car_rental.deposit.settlement']
 
         date_from = fields.Date.to_date(data['date_from']) if data.get('date_from') else False
         date_to = fields.Date.to_date(data['date_to']) if data.get('date_to') else False
+        if date_from and date_to and date_to < date_from:
+            date_from, date_to = date_to, date_from
         state_filter = data.get('state')
         customer_id = data.get('customer_id')
         vehicle_id = data.get('vehicle_id')
@@ -41,8 +49,6 @@ class PaymentRegisterReport(models.AbstractModel):
         settlement_state_selection = dict(Settlement._fields['state'].selection)
         has_is_refund = 'is_refund' in Payment._fields
         has_direction = 'direction' in Payment._fields
-        has_refund_type = 'refund' in type_selection
-        has_payment_refund_field = has_is_refund or has_direction or has_refund_type
 
         default_currency = self.env.company.currency_id
         rows = []
@@ -52,6 +58,7 @@ class PaymentRegisterReport(models.AbstractModel):
         other_receipts = 0.0
         total_refunds = 0.0
         excluded_count = 0
+        payment_refund_ids = set()
 
         for payment in payments:
             is_refund = False
@@ -61,6 +68,9 @@ class PaymentRegisterReport(models.AbstractModel):
                 is_refund = True
             elif payment.payment_type == 'refund':
                 is_refund = True
+
+            if is_refund:
+                payment_refund_ids.add(payment.id)
 
             amount = payment.amount or 0.0
             signed_amount = -amount if is_refund else amount
@@ -95,6 +105,7 @@ class PaymentRegisterReport(models.AbstractModel):
                 'customer_name': payment.customer_id.name or '-',
                 'currency': payment.currency_id or default_currency,
                 'category': 'refund' if is_refund else 'receipt',
+                'category_label': 'Refund' if is_refund else 'Receipt',
                 'is_refund': is_refund,
                 'signed_amount': signed_amount,
                 'type_label': type_selection.get(payment.payment_type, payment.payment_type or '-'),
@@ -105,7 +116,8 @@ class PaymentRegisterReport(models.AbstractModel):
             })
 
         # Include approved deposit refunds (and approved reversals of refunds)
-        # from car_rental.deposit.settlement so refunds are reflected accurately.
+        # from deposit settlements, avoiding double-counting any refund already
+        # represented by a refund payment record.
         include_settlements = (
             (not state_filter or state_filter == 'confirmed')
             and (not payment_type_filter or payment_type_filter == 'deposit')
@@ -135,17 +147,27 @@ class PaymentRegisterReport(models.AbstractModel):
             settlement_refunds = Settlement.search(s_domain, order='date desc, id desc')
 
         for settlement in settlement_refunds:
-            amount = settlement.amount or 0.0
             is_reversal = settlement.transaction_type == 'reversal'
+            linked_payment_id = (
+                settlement.reversal_of_id.payment_id.id
+                if is_reversal and settlement.reversal_of_id and settlement.reversal_of_id.payment_id
+                else settlement.payment_id.id
+            )
+            if linked_payment_id and linked_payment_id in payment_refund_ids:
+                continue
+
+            amount = settlement.amount or 0.0
             if is_reversal:
                 total_refunds -= amount
                 signed_amount = amount
                 category = 'refund_reversal'
+                category_label = 'Reversal'
                 type_label = 'Deposit Refund Reversal'
             else:
                 total_refunds += amount
                 signed_amount = -amount
                 category = 'refund'
+                category_label = 'Refund'
                 type_label = 'Deposit Refund'
 
             method_label = (
@@ -165,6 +187,7 @@ class PaymentRegisterReport(models.AbstractModel):
                 'customer_name': settlement.contract_id.customer_id.name or '-',
                 'currency': settlement.currency_id or default_currency,
                 'category': category,
+                'category_label': category_label,
                 'is_refund': not is_reversal,
                 'signed_amount': signed_amount,
                 'type_label': type_label,
@@ -186,8 +209,6 @@ class PaymentRegisterReport(models.AbstractModel):
             'date_to': date_to,
             'state_filter': state_filter,
             'state_labels': state_selection,
-            'has_refund_field': has_payment_refund_field,
-            'has_settlement_refunds': bool(settlement_refunds),
             'excluded_count': excluded_count,
             'default_currency': default_currency,
             'rows': rows,

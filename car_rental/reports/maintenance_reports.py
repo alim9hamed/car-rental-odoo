@@ -37,9 +37,13 @@ class MaintenanceHistoryReport(models.AbstractModel):
 
         rows = []
         total_cost = 0.0
+        cancelled_count = 0
         for service in services:
             amount = service.amount or 0.0
-            total_cost += amount
+            if service.state == 'cancelled':
+                cancelled_count += 1
+            else:
+                total_cost += amount
             rows.append({
                 'service': service,
                 'currency': service.currency_id or default_currency,
@@ -60,6 +64,7 @@ class MaintenanceHistoryReport(models.AbstractModel):
             'has_next_service_date': has_next_service_date,
             'default_currency': default_currency,
             'total_cost': total_cost,
+            'cancelled_count': cancelled_count,
             'rows': rows,
         }
 

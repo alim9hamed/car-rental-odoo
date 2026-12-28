@@ -11,11 +11,12 @@
                     <div class="row mb-3">
                         <div class="col-6">
                             <strong>Report Date:</strong>
-                            <span t-out="report_date"/>
+                            <span style="white-space: nowrap;" t-out="report_date"/>
                             <t t-if="date_from or date_to">
                                 <br/>
                                 <strong>Period:</strong>
-                                <span t-out="date_from or '-'"/> to <span t-out="date_to or '-'"/>
+                                <span style="white-space: nowrap;" t-out="date_from or '-'"/> to
+                                <span style="white-space: nowrap;" t-out="date_to or '-'"/>
                             </t>
                         </div>
                         <div class="col-6 text-end">
@@ -29,28 +30,18 @@
                         </div>
                     </div>
 
-                    <div t-if="not has_final_amount" class="alert alert-info py-2 small" role="alert">
-                        <strong>Note:</strong> <code>final_amount</code> is not yet defined on
-                        <code>car_rental.contract</code>. Showing
-                        <t t-if="has_price"><code>price</code></t>
-                        <t t-if="has_price and has_remaining_amount"> and </t>
-                        <t t-if="has_remaining_amount"><code>remaining_amount</code></t>
-                        from contract records.
-                    </div>
-
                     <table class="table table-sm table-striped">
                         <thead>
                             <tr>
                                 <th>Reference</th>
                                 <th>Customer</th>
                                 <th>Vehicle</th>
-                                <th>Start Date</th>
-                                <th>End Date</th>
-                                <th>Actual Return</th>
+                                <th style="white-space: nowrap;">Start Date</th>
+                                <th style="white-space: nowrap;">End Date</th>
+                                <th style="white-space: nowrap;">Actual Return</th>
                                 <th>State</th>
-                                <th t-if="has_final_amount" class="text-end">Final Amount</th>
-                                <th t-elif="has_price" class="text-end">Price</th>
-                                <th t-if="has_remaining_amount" class="text-end">Remaining</th>
+                                <th t-if="can_view_finance" class="text-end">Final Amount</th>
+                                <th t-if="can_view_finance" class="text-end">Remaining</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -60,32 +51,22 @@
                                     <td><span t-out="contract.name or '-'"/></td>
                                     <td><span t-out="contract.customer_id.name or '-'"/></td>
                                     <td><span t-out="contract.car_id.name or '-'"/></td>
-                                    <td><span t-out="contract.start_date or '-'"/></td>
-                                    <td><span t-out="contract.end_date or '-'"/></td>
-                                    <td><span t-out="contract.actual_return_date or '-'"/></td>
+                                    <td style="white-space: nowrap;"><span t-out="contract.start_date or '-'"/></td>
+                                    <td style="white-space: nowrap;"><span t-out="contract.end_date or '-'"/></td>
+                                    <td style="white-space: nowrap;"><span t-out="contract.actual_return_date or '-'"/></td>
                                     <td><span t-out="row['state_label']"/></td>
-                                    <td t-if="has_final_amount" class="text-end">
-                                        <span t-if="row['final_amount'] is not None"
-                                              t-out="row['final_amount']"
+                                    <td t-if="can_view_finance" class="text-end" style="white-space: nowrap;">
+                                        <span t-out="row['final_amount']"
                                               t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
-                                        <span t-else="">-</span>
                                     </td>
-                                    <td t-elif="has_price" class="text-end">
-                                        <span t-if="row['price'] is not None"
-                                              t-out="row['price']"
+                                    <td t-if="can_view_finance" class="text-end" style="white-space: nowrap;">
+                                        <span t-out="row['remaining_amount']"
                                               t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
-                                        <span t-else="">-</span>
-                                    </td>
-                                    <td t-if="has_remaining_amount" class="text-end">
-                                        <span t-if="row['remaining_amount'] is not None"
-                                              t-out="row['remaining_amount']"
-                                              t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
-                                        <span t-else="">-</span>
                                     </td>
                                 </tr>
                             </t>
                             <tr t-if="not rows">
-                                <td t-att-colspan="7 + (1 if (has_final_amount or has_price) else 0) + (1 if has_remaining_amount else 0)" class="text-center text-muted">
+                                <td t-att-colspan="9 if can_view_finance else 7" class="text-center text-muted">
                                     No rental contracts found for the selected criteria.
                                 </td>
                             </tr>
@@ -107,11 +88,12 @@
                     <div class="row mb-3">
                         <div class="col-6">
                             <strong>Period:</strong>
-                            <span t-out="date_from"/> to <span t-out="date_to"/>
+                            <span style="white-space: nowrap;" t-out="date_from"/> to
+                            <span style="white-space: nowrap;" t-out="date_to"/>
                         </div>
                         <div class="col-6 text-end">
                             <strong>Report Date:</strong>
-                            <span t-out="report_date"/>
+                            <span style="white-space: nowrap;" t-out="report_date"/>
                             <br/>
                             <strong>Total Upcoming Returns:</strong>
                             <span t-out="len(rows)"/>
@@ -126,8 +108,8 @@
                                 <th>Phone</th>
                                 <th>Vehicle</th>
                                 <th>Plate</th>
-                                <th>Start Date</th>
-                                <th>Expected Return</th>
+                                <th style="white-space: nowrap;">Start Date</th>
+                                <th style="white-space: nowrap;">Expected Return</th>
                                 <th class="text-end">Days Remaining</th>
                                 <th>State</th>
                             </tr>
@@ -141,8 +123,8 @@
                                     <td><span t-out="contract.customer_id.phone or contract.customer_id.mobile or '-'"/></td>
                                     <td><span t-out="contract.car_id.name or '-'"/></td>
                                     <td><span t-out="contract.car_id.license_plate or '-'"/></td>
-                                    <td><span t-out="contract.start_date or '-'"/></td>
-                                    <td><span t-out="contract.end_date or '-'"/></td>
+                                    <td style="white-space: nowrap;"><span t-out="contract.start_date or '-'"/></td>
+                                    <td style="white-space: nowrap;"><span t-out="contract.end_date or '-'"/></td>
                                     <td class="text-end" t-out="row['days_remaining']"/>
                                     <td><span t-out="row['state_label']"/></td>
                                 </tr>
@@ -170,11 +152,12 @@
                     <div class="row mb-3">
                         <div class="col-6">
                             <strong>As of Date:</strong>
-                            <span t-out="report_date"/>
+                            <span style="white-space: nowrap;" t-out="report_date"/>
                             <t t-if="date_from or date_to">
                                 <br/>
                                 <strong>End Date Filter:</strong>
-                                <span t-out="date_from or '-'"/> to <span t-out="date_to or '-'"/>
+                                <span style="white-space: nowrap;" t-out="date_from or '-'"/> to
+                                <span style="white-space: nowrap;" t-out="date_to or '-'"/>
                             </t>
                         </div>
                         <div class="col-6 text-end">
@@ -191,8 +174,8 @@
                                 <th>Phone</th>
                                 <th>Vehicle</th>
                                 <th>Plate</th>
-                                <th>Start Date</th>
-                                <th>Planned Return</th>
+                                <th style="white-space: nowrap;">Start Date</th>
+                                <th style="white-space: nowrap;">Planned Return</th>
                                 <th class="text-end">Days Overdue</th>
                                 <th>State</th>
                             </tr>
@@ -206,8 +189,8 @@
                                     <td><span t-out="contract.customer_id.phone or contract.customer_id.mobile or '-'"/></td>
                                     <td><span t-out="contract.car_id.name or '-'"/></td>
                                     <td><span t-out="contract.car_id.license_plate or '-'"/></td>
-                                    <td><span t-out="contract.start_date or '-'"/></td>
-                                    <td><span t-out="contract.end_date or '-'"/></td>
+                                    <td style="white-space: nowrap;"><span t-out="contract.start_date or '-'"/></td>
+                                    <td style="white-space: nowrap;"><span t-out="contract.end_date or '-'"/></td>
                                     <td class="text-end text-danger">
                                         <strong t-out="row['days_overdue']"/>
                                     </td>
@@ -237,11 +220,12 @@
                     <div class="row mb-3">
                         <div class="col-6">
                             <strong>Report Date:</strong>
-                            <span t-out="report_date"/>
+                            <span style="white-space: nowrap;" t-out="report_date"/>
                             <t t-if="date_from or date_to">
                                 <br/>
                                 <strong>Period:</strong>
-                                <span t-out="date_from or '-'"/> to <span t-out="date_to or '-'"/>
+                                <span style="white-space: nowrap;" t-out="date_from or '-'"/> to
+                                <span style="white-space: nowrap;" t-out="date_to or '-'"/>
                             </t>
                         </div>
                         <div class="col-6 text-end">
@@ -250,24 +234,13 @@
                         </div>
                     </div>
 
-                    <div t-if="not has_contract_finance_fields" class="alert alert-info py-2 small" role="alert">
-                        <strong>Note:</strong>
-                        <t t-if="not has_final_amount"><code>final_amount</code></t>
-                        <t t-if="not has_final_amount and not has_paid_amount"> and </t>
-                        <t t-if="not has_paid_amount"><code>paid_amount</code></t>
-                        not yet defined on <code>car_rental.contract</code>.
-                        Paid Amount sums confirmed non-deposit payments from
-                        <code>car_rental.payment</code>; Deposit Held is tracked separately
-                        (confirmed deposits minus approved applications/refunds plus reversals).
-                    </div>
-
                     <table class="table table-sm table-striped">
                         <thead>
                             <tr>
                                 <th>Contract</th>
                                 <th>Customer</th>
                                 <th>Vehicle</th>
-                                <th>Period</th>
+                                <th style="white-space: nowrap;">Period</th>
                                 <th>State</th>
                                 <th class="text-end">Final Amount</th>
                                 <th class="text-end">Paid Amount</th>
@@ -282,66 +255,62 @@
                                     <td><span t-out="contract.name or '-'"/></td>
                                     <td><span t-out="contract.customer_id.name or '-'"/></td>
                                     <td><span t-out="contract.car_id.name or '-'"/></td>
-                                    <td>
+                                    <td style="white-space: nowrap;">
                                         <span t-out="contract.start_date or '-'"/>
                                         -
                                         <span t-out="contract.end_date or '-'"/>
                                     </td>
                                     <td><span t-out="row['state_label']"/></td>
-                                    <td class="text-end">
-                                        <span t-if="row['final_amount'] is not None"
-                                              t-out="row['final_amount']"
+                                    <td class="text-end" style="white-space: nowrap;">
+                                        <span t-out="row['final_amount']"
                                               t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
-                                        <span t-else="" class="text-muted">N/A</span>
                                     </td>
-                                    <td class="text-end">
+                                    <td class="text-end" style="white-space: nowrap;">
                                         <span t-out="row['paid_amount']"
                                               t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
                                     </td>
-                                    <td class="text-end">
+                                    <td class="text-end" style="white-space: nowrap;">
                                         <span t-out="row['deposit_held']"
                                               t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
                                     </td>
-                                    <td class="text-end">
-                                        <span t-if="row['remaining_amount'] is not None"
-                                              t-out="row['remaining_amount']"
+                                    <td class="text-end" style="white-space: nowrap;">
+                                        <span t-out="row['remaining_amount']"
                                               t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
-                                        <span t-else="" class="text-muted">N/A</span>
                                     </td>
                                 </tr>
                             </t>
                             <tr t-if="not rows">
                                 <td colspan="9" class="text-center text-muted">
-                                    No contracts found for the selected criteria.
+                                    No contracts with outstanding balances found for the selected criteria.
                                 </td>
                             </tr>
                         </tbody>
                         <tfoot t-if="rows">
                             <tr class="table-light">
                                 <td colspan="5" class="text-end"><strong>Totals</strong></td>
-                                <td class="text-end">
-                                    <strong t-if="has_final_amount"
-                                            t-out="totals['final_amount']"
+                                <td class="text-end" style="white-space: nowrap;">
+                                    <strong t-out="totals['final_amount']"
                                             t-options='{"widget": "monetary", "display_currency": default_currency}'/>
-                                    <span t-else="" class="text-muted">N/A</span>
                                 </td>
-                                <td class="text-end">
+                                <td class="text-end" style="white-space: nowrap;">
                                     <strong t-out="totals['paid_amount']"
                                             t-options='{"widget": "monetary", "display_currency": default_currency}'/>
                                 </td>
-                                <td class="text-end">
+                                <td class="text-end" style="white-space: nowrap;">
                                     <strong t-out="totals['deposit_held']"
                                             t-options='{"widget": "monetary", "display_currency": default_currency}'/>
                                 </td>
-                                <td class="text-end">
-                                    <strong t-if="has_remaining_amount"
-                                            t-out="totals['remaining_amount']"
+                                <td class="text-end" style="white-space: nowrap;">
+                                    <strong t-out="totals['remaining_amount']"
                                             t-options='{"widget": "monetary", "display_currency": default_currency}'/>
-                                    <span t-else="" class="text-muted">N/A</span>
                                 </td>
                             </tr>
                         </tfoot>
                     </table>
+                    <p t-if="rows" class="small text-muted">
+                        Note: Paid Amount includes confirmed non-deposit payments only.
+                        Security deposits held are shown separately. Draft and cancelled contracts are excluded.
+                    </p>
                 </div>
             </t>
         </t>
