@@ -109,7 +109,6 @@ class ContractAllocation(models.Model):
             })
 
     def _activate_allocation(self):
-        """عند Start (التسليم): نمنع لو العربية لسه عند عميل قبله."""
         service = self.env['car_rental.availability']
         for contract in self:
             line = contract.vehicle_line_ids.filtered(
@@ -169,7 +168,6 @@ class ContractAllocation(models.Model):
         service._check_handover(new_vehicle, new_line)
 
         now = fields.Datetime.now()
-        # لازم نقفل القديمة قبل ما نفعّل الجديدة (عربية Active واحدة بس)
         old.write({'state': 'released',
                    'actual_release_at': now, 'date_to': swap_date})
         new_line.write({'state': 'active', 'actual_handover_at': now})

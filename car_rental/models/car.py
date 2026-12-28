@@ -16,7 +16,7 @@ class Car(models.Model):
         ('rented', 'Rented'),
         ('maintenance', 'Maintenance'),
         ('out_of_service', 'Out of Service'),
-    ], string='Rental Status', default='available')
+    ], string='Rental Status', default='available', readonly=True)
     is_available = fields.Boolean(compute='_compute_is_available', store=True)
     contract_ids = fields.One2many(
         'car_rental.contract',
@@ -35,6 +35,58 @@ class Car(models.Model):
     def _compute_is_available(self):
         for car in self:
             car.is_available = not car.out_of_service and car.rental_state == 'available'
+
+    def write(self, vals):
+        result = super().write(vals)
+        if 'out_of_service' in vals:
+            self._update_rental_state()
+        return result
+
+    def _update_rental_state(self):
+        vehicles = self.sudo()
+        if not vehicles:
+            return
+
+        vehicle_ids = vehicles.ids
+        allocations = self.env['car_rental.contract.vehicle.line'].sudo().search([
+            ('vehicle_id', 'in', vehicle_ids),
+            ('state', 'in', ('reserved', 'active')),
+        ])
+        reserved_ids = set(
+            allocations.filtered(lambda line: line.state == 'reserved')
+            .mapped('vehicle_id').ids
+        )
+        rented_ids = set(
+            allocations.filtered(lambda line: line.state == 'active')
+            .mapped('vehicle_id').ids
+        )
+        maintenance_ids = set(
+            self.env['fleet.vehicle.log.services'].sudo().search([
+                ('vehicle_id', 'in', vehicle_ids),
+                ('state', '=', 'running'),
+            ]).mapped('vehicle_id').ids
+        )
+
+        states = {
+            'out_of_service': vehicles.filtered('out_of_service'),
+            'maintenance': vehicles.filtered(
+                lambda vehicle: vehicle.id in maintenance_ids
+            ),
+            'rented': vehicles.filtered(lambda vehicle: vehicle.id in rented_ids),
+            'reserved': vehicles.filtered(
+                lambda vehicle: vehicle.id in reserved_ids
+            ),
+        }
+        handled_ids = set()
+        for state, records in states.items():
+            records = records - vehicles.browse(handled_ids)
+            if records:
+                records.write({'rental_state': state})
+                handled_ids.update(records.ids)
+
+        available = vehicles - vehicles.browse(handled_ids)
+        if available:
+            available.write({'rental_state': 'available'})
 
     # Keep letters and numbers only: "abc-123" -> "ABC123"
     def _normalize(self, value):

@@ -54,6 +54,12 @@ class ContractVehicleLine(models.Model):
         raise UserError(
             _("Allocation history cannot be deleted. Cancel it instead."))
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        lines = super().create(vals_list)
+        lines.mapped('vehicle_id')._update_rental_state()
+        return lines
+
     def write(self, vals):
         protected = {'vehicle_id', 'contract_id', 'date_from', 'date_to', 'state'}
         if protected & set(vals) and any(
@@ -63,7 +69,10 @@ class ContractVehicleLine(models.Model):
                 l.state != 'reserved' for l in self):
             raise UserError(_(
                 "Vehicle or contract cannot be changed after the allocation started."))
-        return super().write(vals)
+        vehicles = self.mapped('vehicle_id')
+        result = super().write(vals)
+        (vehicles | self.mapped('vehicle_id'))._update_rental_state()
+        return result
 
 
     @api.constrains('vehicle_id', 'date_from', 'date_to', 'state')
