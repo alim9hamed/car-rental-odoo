@@ -5,3 +5,4 @@ access_car_rental_payment_method,car.rental.payment.method,model_car_rental_paym
 access_car_rental_deposit_deduction,car.rental.deposit.deduction,model_car_rental_deposit_deduction,base.group_user,1,1,1,1
 access_car_rental_deposit_settlement,car.rental.deposit.settlement,model_car_rental_deposit_settlement,base.group_user,1,1,1,1
 access_car_rental_payment,car.rental.payment,model_car_rental_payment,,1,1,1,1
+access_car_rental_replacement_wizard,car.rental.replacement_wizard,model_car_rental_replacement_wizard,,1,1,1,1

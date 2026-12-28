@@ -36,6 +36,7 @@
         "views/res_partner_views.xml",
         "views/customer_document_views.xml",
         "views/maintenance_views.xml",
+        "wizard/replacement_wizard.xml",
         "views/menu.xml",
      
         # "views/payment_views.xml",
