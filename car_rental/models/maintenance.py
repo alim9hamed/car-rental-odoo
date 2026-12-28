@@ -9,16 +9,32 @@ class Maintenace(models.Model):
     attachment_ids=fields.Many2many('ir.attachment', string="Attachments")
 
 
-    @api.model
-    def create(self, vals):
-        if vals.get('maintenance_reference', 'New') == 'New':
-            vals['maintenance_reference'] = (
-                self.env['ir.sequence'].next_by_code(
-                    'car_rental.maintenance'
-                ) or 'New'
-            )
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('maintenance_reference', 'New') == 'New':
+                vals['maintenance_reference'] = (
+                    self.env['ir.sequence'].next_by_code(
+                        'car_rental.maintenance'
+                    ) or 'New'
+                )
 
-        return super().create(vals)
+        records = super().create(vals_list)
+        records.mapped('vehicle_id')._update_rental_state()
+        return records
+
+    def write(self, vals):
+        vehicles = self.mapped('vehicle_id')
+        result = super().write(vals)
+        if {'vehicle_id', 'state'} & set(vals):
+            (vehicles | self.mapped('vehicle_id'))._update_rental_state()
+        return result
+
+    def unlink(self):
+        vehicles = self.mapped('vehicle_id')
+        result = super().unlink()
+        vehicles._update_rental_state()
+        return result
     
     @api.constrains('amount')
     def _check_maintenance_cost(self):
