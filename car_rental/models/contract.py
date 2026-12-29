@@ -21,11 +21,9 @@ class Contract(models.Model):
         string="Vehicle",
         domain=[("rental_state", "=", "available")],
     )
-    original_vehicle_id = fields.Many2one(
-        "fleet.vehicle",
-        string="Car",
-        domain=[("rental_state", "=", "available")],
-    )
+    
+    
+    
     start_date = fields.Date(string="Rental Start", required=True, traking=True)
     end_date = fields.Date(string="Rental End", required=True, traking=True)
     period = fields.Integer(string="Rental Period (Days)", compute="_compute_period")

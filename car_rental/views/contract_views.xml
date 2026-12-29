@@ -58,7 +58,6 @@
                         </group>
                         <group string="Vehicle and Period">
                             <field name="car_id" />
-                            <field name="original_vehicle_id" />
                             <field name="start_date" required="1" />
                             <field name="end_date" required="1" />
                             <field name="actual_return_date"
