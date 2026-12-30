@@ -9,7 +9,7 @@
     <menuitem
         id="menu_car_rental_tenant"
         name="Tenant" parent="menu_car_rental_root"
-        action="contacts.action_contacts"
+        action="car_rental_tenant_action"
         sequence="20" />
 
     <menuitem 
