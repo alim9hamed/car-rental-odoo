@@ -48,28 +48,36 @@
                         </h1>
                     </div>
                     <group>
-                        <group string="Parties">
+                        <group string="RENTAL INFORMATION">
                             <field name="customer_id" />
-                            <field name="driver_id" />
-                            <field name="company_id" groups="base.group_multi_company" />
-                            <field name="amount" />
-                            <field name="currency_id" groups="base.group_multi_currency" />
-                            <field name="period" />
-                        </group>
-                        <group string="Vehicle and Period">
                             <field name="car_id" />
-                            <field name="original_vehicle_id" />
                             <field name="start_date" required="1" />
                             <field name="end_date" required="1" />
+                            <field name="period" />
+                        </group>
+                        <group string="FINANCIAL INFORMATION">
                             <field name="actual_return_date"
                                 invisible="state not in ('ongoing', 'returned', 'closed')" />
+                            <field name="daily_rental_rate" />
+                            <field name="amount" />
+                            <field name="Discount" />
+                            <field name="extra_charges" readonly="1" />
+                            <field name="refundable_security_deposit" />
+                            <field name="final_amount" />
+                            <field name="paid_amount" readonly="1" />
+                            <field name="remaining_amount" readonly="1" />
                         </group>
                     </group>
-                    <group string="Financials">
-                        <field name="currency_id" invisible="1" />
-                        <field name="remaining_amount" />
-                    </group>
                     <notebook>
+                        <!-- <page string="Payments">
+                            <field name="payment_ids">
+                                <tree>
+                                    <field name="name" />
+                                    <field name="car_id" />
+                                    <field name="payment_date" />
+                                </tree>
+                            </field>
+                        </page> -->
                         <page string="Notes" name="notes">
                             <field name="notes" placeholder="Contract notes..." />
                         </page>

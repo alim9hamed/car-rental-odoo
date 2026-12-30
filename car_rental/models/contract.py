@@ -18,7 +18,7 @@ class Contract(models.Model):
     driver_id = fields.Many2one("res.partner", string="Driver")
     car_id = fields.Many2one(
         "fleet.vehicle",
-        string="Vehicle",
+        string="Car",
         domain=[("rental_state", "=", "available")],
     )
     original_vehicle_id = fields.Many2one(
@@ -26,9 +26,9 @@ class Contract(models.Model):
         string="Car",
         domain=[("rental_state", "=", "available")],
     )
-    start_date = fields.Date(string="Rental Start", required=True, traking=True)
-    end_date = fields.Date(string="Rental End", required=True, traking=True)
-    period = fields.Integer(string="Rental Period (Days)", compute="_compute_period")
+    start_date = fields.Date(string="Start Date", required=True, traking=True)
+    end_date = fields.Date(string="End Date", required=True, traking=True)
+    period = fields.Integer(string="Rental Days", compute="_compute_period")
 
     actual_return_date = fields.Date(string="Return Date", readonly=True)
     extra_charges = fields.Integer(string="Extra Charges")
@@ -64,6 +64,22 @@ class Contract(models.Model):
     cancellation_reason = fields.Text(string="Why the rental contract was canceld")
     cancelled_by = fields.Many2one("res.users", string="Contract canceld by")
     cancelled_at = fields.Datetime(string="Date of Cancelation")
+    daily_rental_rate = fields.Monetary(
+        string="Daily Rate", related="car_id.daily_rental_rate", readonly=True
+    )
+    Discount = fields.Integer(string="Discount", readonly=True)
+    refundable_security_deposit = fields.Integer(
+        string="Refundable Security Deposit", readonly=True
+    )
+    final_amount = fields.Integer(string="Final Amount", readonly=True)
+    paid_amount = fields.Integer(string="Paid Amount")
+    # payment_ids = fields.One2many(
+    #     "car_rental.payment",
+    #     "contract_id",
+    #     string="Payments",
+    #     readonly=True,
+    #     related="contract_id.car_id",
+    # )
 
     @api.model_create_multi
     def create(self, vals_list):
