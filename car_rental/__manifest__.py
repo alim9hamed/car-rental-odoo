@@ -4,7 +4,25 @@
     'summary': "Manage car rentals, contracts, maintenance, and payments",
 
     'description': """
-        Long description of module's purpose
+        Car Rental Management System
+
+        This module provides a complete solution for managing car rental
+        operations within Odoo.
+
+        Key Features:
+        - Manage vehicles and their information.
+        - Manage customers and customer documents.
+        - Create and manage rental contracts.
+        - Allocate vehicles to rental contracts.
+        - Track vehicle availability and rental history.
+        - Manage vehicle maintenance and service records.
+        - Handle rental payments and payment methods.
+        - Manage security groups and access permissions.
+        - Support vehicle replacement during rental operations.
+
+        The module helps streamline rental workflows, improve vehicle
+        tracking, and simplify the management of customers, contracts,
+        payments, and maintenance activities.
     """,
 
     'author': "ARABIA",
@@ -31,8 +49,6 @@
         "views/contract_allocation_views.xml",
         "views/payment_method_views.xml",
         "views/payment_views.xml",
-        # "views/deposit_deduction_views.xml",
-        # "views/deposit_settlement_views.xml",
         "views/car_views.xml",
         "views/vehicle_history_views.xml",
         "wizard/swap_wizard.xml",
