@@ -37,17 +37,17 @@
               action="car_rental_payment_method_action"
               sequence="40"/>
 
-    <menuitem id="car_rental_deposit_deduction_menu"
+    <!-- <menuitem id="car_rental_deposit_deduction_menu"
               name="Deposit Deductions"
               parent="menu_car_rental_root"
               action="car_rental_deposit_deduction_action"
-              sequence="45"/>
+              sequence="45"/> -->
 
-    <menuitem id="car_rental_deposit_settlement_menu"
+    <!-- <menuitem id="car_rental_deposit_settlement_menu"
               name="Deposit Settlements"
               parent="menu_car_rental_root"
               action="car_rental_deposit_settlement_action"
-              sequence="50"/>
+              sequence="50"/> -->
 
     <menuitem id="car_fleet_maintenance_menu"
               name="Fleet Maintenance"

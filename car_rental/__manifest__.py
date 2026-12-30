@@ -31,8 +31,8 @@
         "views/contract_allocation_views.xml",
         "views/payment_method_views.xml",
         "views/payment_views.xml",
-        "views/deposit_deduction_views.xml",
-        "views/deposit_settlement_views.xml",
+        # "views/deposit_deduction_views.xml",
+        # "views/deposit_settlement_views.xml",
         "views/car_views.xml",
         "views/vehicle_history_views.xml",
         "wizard/swap_wizard.xml",
@@ -40,10 +40,6 @@
         "views/maintenance_views.xml",
         "views/menu.xml",
         "views/customer_document_views.xml",
-        # "views/payment_views.xml",
-        # "views/payment_method_views.xml",
-        # "reports/contract_report.xml",
-        # 'views/templates.xml',
     ],
     # only loaded in demonstration mode
     'demo': [
