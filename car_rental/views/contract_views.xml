@@ -15,6 +15,7 @@
                 <field name="start_date" />
                 <field name="end_date" />
                 <field name="currency_id" column_invisible="True" />
+                <field name="amount" sum="Total" widget="monetary" />
                 <field name="remaining_amount" />
                 <field name="actual_return_date" optional="hide" />
                 <field name="company_id" optional="hide" groups="base.group_multi_company" />

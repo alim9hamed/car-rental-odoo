@@ -11,7 +11,7 @@
                 <field name="customer_id"/>
                 <field name="payment_type"/>
                 <field name="payment_method_id"/>
-                <field name="amount"/>
+                <field name="amount" sum="Total" widget="monetary"/>
                 <field name="currency_id" column_invisible="True"/>
                 <field name="state" widget="badge" readonly="1"
                        decoration-success="state == 'confirmed'"
