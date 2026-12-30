@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Rental Contracts Report Template -->
+    <template id="report_rental_contracts">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <div class="oe_structure"/>
+                    <h2>Rental Contracts Report</h2>
+
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <strong>Report Date:</strong>
+                            <span style="white-space: nowrap;" t-out="report_date"/>
+                            <t t-if="date_from or date_to">
+                                <br/>
+                                <strong>Period:</strong>
+                                <span style="white-space: nowrap;" t-out="date_from or '-'"/> to
+                                <span style="white-space: nowrap;" t-out="date_to or '-'"/>
+                            </t>
+                        </div>
+                        <div class="col-6 text-end">
+                            <t t-if="state_filter">
+                                <strong>State:</strong>
+                                <span t-out="state_labels.get(state_filter, state_filter)"/>
+                                <br/>
+                            </t>
+                            <strong>Total Contracts:</strong>
+                            <span t-out="len(rows)"/>
+                        </div>
+                    </div>
+
+                    <table class="table table-sm table-striped">
+                        <thead>
+                            <tr>
+                                <th>Reference</th>
+                                <th>Customer</th>
+                                <th>Vehicle</th>
+                                <th style="white-space: nowrap;">Start Date</th>
+                                <th style="white-space: nowrap;">End Date</th>
+                                <th style="white-space: nowrap;">Actual Return</th>
+                                <th>State</th>
+                                <th t-if="can_view_finance" class="text-end">Final Amount</th>
+                                <th t-if="can_view_finance" class="text-end">Remaining</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="rows" t-as="row">
+                                <t t-set="contract" t-value="row['contract']"/>
+                                <tr>
+                                    <td><span t-out="contract.name or '-'"/></td>
+                                    <td><span t-out="contract.customer_id.name or '-'"/></td>
+                                    <td><span t-out="contract.car_id.name or '-'"/></td>
+                                    <td style="white-space: nowrap;"><span t-out="contract.start_date or '-'"/></td>
+                                    <td style="white-space: nowrap;"><span t-out="contract.end_date or '-'"/></td>
+                                    <td style="white-space: nowrap;"><span t-out="contract.actual_return_date or '-'"/></td>
+                                    <td><span t-out="row['state_label']"/></td>
+                                    <td t-if="can_view_finance" class="text-end" style="white-space: nowrap;">
+                                        <span t-out="row['final_amount']"
+                                              t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
+                                    </td>
+                                    <td t-if="can_view_finance" class="text-end" style="white-space: nowrap;">
+                                        <span t-out="row['remaining_amount']"
+                                              t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
+                                    </td>
+                                </tr>
+                            </t>
+                            <tr t-if="not rows">
+                                <td t-att-colspan="9 if can_view_finance else 7" class="text-center text-muted">
+                                    No rental contracts found for the selected criteria.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!-- Upcoming Returns Report Template -->
+    <template id="report_upcoming_returns">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <div class="oe_structure"/>
+                    <h2>Upcoming Returns Report</h2>
+
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <strong>Period:</strong>
+                            <span style="white-space: nowrap;" t-out="date_from"/> to
+                            <span style="white-space: nowrap;" t-out="date_to"/>
+                        </div>
+                        <div class="col-6 text-end">
+                            <strong>Report Date:</strong>
+                            <span style="white-space: nowrap;" t-out="report_date"/>
+                            <br/>
+                            <strong>Total Upcoming Returns:</strong>
+                            <span t-out="len(rows)"/>
+                        </div>
+                    </div>
+
+                    <table class="table table-sm table-striped">
+                        <thead>
+                            <tr>
+                                <th>Reference</th>
+                                <th>Customer</th>
+                                <th>Phone</th>
+                                <th>Vehicle</th>
+                                <th>Plate</th>
+                                <th style="white-space: nowrap;">Start Date</th>
+                                <th style="white-space: nowrap;">Expected Return</th>
+                                <th class="text-end">Days Remaining</th>
+                                <th>State</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="rows" t-as="row">
+                                <t t-set="contract" t-value="row['contract']"/>
+                                <tr>
+                                    <td><span t-out="contract.name or '-'"/></td>
+                                    <td><span t-out="contract.customer_id.name or '-'"/></td>
+                                    <td><span t-out="contract.customer_id.phone or contract.customer_id.mobile or '-'"/></td>
+                                    <td><span t-out="contract.car_id.name or '-'"/></td>
+                                    <td><span t-out="contract.car_id.license_plate or '-'"/></td>
+                                    <td style="white-space: nowrap;"><span t-out="contract.start_date or '-'"/></td>
+                                    <td style="white-space: nowrap;"><span t-out="contract.end_date or '-'"/></td>
+                                    <td class="text-end" t-out="row['days_remaining']"/>
+                                    <td><span t-out="row['state_label']"/></td>
+                                </tr>
+                            </t>
+                            <tr t-if="not rows">
+                                <td colspan="9" class="text-center text-muted">
+                                    No upcoming returns found in the selected period.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!-- Overdue Rentals Report Template -->
+    <template id="report_overdue_rentals">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <div class="oe_structure"/>
+                    <h2>Overdue Rentals Report</h2>
+
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <strong>As of Date:</strong>
+                            <span style="white-space: nowrap;" t-out="report_date"/>
+                            <t t-if="date_from or date_to">
+                                <br/>
+                                <strong>End Date Filter:</strong>
+                                <span style="white-space: nowrap;" t-out="date_from or '-'"/> to
+                                <span style="white-space: nowrap;" t-out="date_to or '-'"/>
+                            </t>
+                        </div>
+                        <div class="col-6 text-end">
+                            <strong>Total Overdue Contracts:</strong>
+                            <span t-out="len(rows)"/>
+                        </div>
+                    </div>
+
+                    <table class="table table-sm table-striped">
+                        <thead>
+                            <tr>
+                                <th>Reference</th>
+                                <th>Customer</th>
+                                <th>Phone</th>
+                                <th>Vehicle</th>
+                                <th>Plate</th>
+                                <th style="white-space: nowrap;">Start Date</th>
+                                <th style="white-space: nowrap;">Planned Return</th>
+                                <th class="text-end">Days Overdue</th>
+                                <th>State</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="rows" t-as="row">
+                                <t t-set="contract" t-value="row['contract']"/>
+                                <tr>
+                                    <td><span t-out="contract.name or '-'"/></td>
+                                    <td><span t-out="contract.customer_id.name or '-'"/></td>
+                                    <td><span t-out="contract.customer_id.phone or contract.customer_id.mobile or '-'"/></td>
+                                    <td><span t-out="contract.car_id.name or '-'"/></td>
+                                    <td><span t-out="contract.car_id.license_plate or '-'"/></td>
+                                    <td style="white-space: nowrap;"><span t-out="contract.start_date or '-'"/></td>
+                                    <td style="white-space: nowrap;"><span t-out="contract.end_date or '-'"/></td>
+                                    <td class="text-end text-danger">
+                                        <strong t-out="row['days_overdue']"/>
+                                    </td>
+                                    <td><span t-out="row['state_label']"/></td>
+                                </tr>
+                            </t>
+                            <tr t-if="not rows">
+                                <td colspan="9" class="text-center text-muted">
+                                    No overdue rentals found.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!-- Outstanding Balances Report Template -->
+    <template id="report_outstanding_balances">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <div class="oe_structure"/>
+                    <h2>Outstanding Balances Report</h2>
+
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <strong>Report Date:</strong>
+                            <span style="white-space: nowrap;" t-out="report_date"/>
+                            <t t-if="date_from or date_to">
+                                <br/>
+                                <strong>Period:</strong>
+                                <span style="white-space: nowrap;" t-out="date_from or '-'"/> to
+                                <span style="white-space: nowrap;" t-out="date_to or '-'"/>
+                            </t>
+                        </div>
+                        <div class="col-6 text-end">
+                            <strong>Contracts:</strong>
+                            <span t-out="len(rows)"/>
+                        </div>
+                    </div>
+
+                    <table class="table table-sm table-striped">
+                        <thead>
+                            <tr>
+                                <th>Contract</th>
+                                <th>Customer</th>
+                                <th>Vehicle</th>
+                                <th style="white-space: nowrap;">Period</th>
+                                <th>State</th>
+                                <th class="text-end">Final Amount</th>
+                                <th class="text-end">Paid Amount</th>
+                                <th class="text-end">Deposit Held</th>
+                                <th class="text-end">Remaining Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="rows" t-as="row">
+                                <t t-set="contract" t-value="row['contract']"/>
+                                <tr>
+                                    <td><span t-out="contract.name or '-'"/></td>
+                                    <td><span t-out="contract.customer_id.name or '-'"/></td>
+                                    <td><span t-out="contract.car_id.name or '-'"/></td>
+                                    <td style="white-space: nowrap;">
+                                        <span t-out="contract.start_date or '-'"/>
+                                        -
+                                        <span t-out="contract.end_date or '-'"/>
+                                    </td>
+                                    <td><span t-out="row['state_label']"/></td>
+                                    <td class="text-end" style="white-space: nowrap;">
+                                        <span t-out="row['final_amount']"
+                                              t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
+                                    </td>
+                                    <td class="text-end" style="white-space: nowrap;">
+                                        <span t-out="row['paid_amount']"
+                                              t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
+                                    </td>
+                                    <td class="text-end" style="white-space: nowrap;">
+                                        <span t-out="row['deposit_held']"
+                                              t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
+                                    </td>
+                                    <td class="text-end" style="white-space: nowrap;">
+                                        <span t-out="row['remaining_amount']"
+                                              t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
+                                    </td>
+                                </tr>
+                            </t>
+                            <tr t-if="not rows">
+                                <td colspan="9" class="text-center text-muted">
+                                    No contracts with outstanding balances found for the selected criteria.
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot t-if="rows">
+                            <tr class="table-light">
+                                <td colspan="5" class="text-end"><strong>Totals</strong></td>
+                                <td class="text-end" style="white-space: nowrap;">
+                                    <strong t-out="totals['final_amount']"
+                                            t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </td>
+                                <td class="text-end" style="white-space: nowrap;">
+                                    <strong t-out="totals['paid_amount']"
+                                            t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </td>
+                                <td class="text-end" style="white-space: nowrap;">
+                                    <strong t-out="totals['deposit_held']"
+                                            t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </td>
+                                <td class="text-end" style="white-space: nowrap;">
+                                    <strong t-out="totals['remaining_amount']"
+                                            t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    <p t-if="rows" class="small text-muted">
+                        Note: Paid Amount includes confirmed non-deposit payments only.
+                        Security deposits held are shown separately. Draft and cancelled contracts are excluded.
+                    </p>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

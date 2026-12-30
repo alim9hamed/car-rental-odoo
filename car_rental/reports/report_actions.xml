@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ================================================================ -->
+    <!-- Vehicle Reports (Model: fleet.vehicle)                           -->
+    <!-- ================================================================ -->
+
+    <!-- Vehicle Availability: shows current & optional date-range availability status of rental vehicles -->
+    <record id="action_report_vehicle_availability" model="ir.actions.report">
+        <field name="name">Vehicle Availability Report</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">car_rental.report_vehicle_availability</field>
+        <field name="report_file">car_rental.report_vehicle_availability</field>
+        <field name="print_report_name">'Vehicle Availability Report'</field>
+        <field name="binding_model_id" ref="fleet.model_fleet_vehicle"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Fleet Utilization: compares rented days vs available fleet days (provisional formula pending approval) -->
+    <record id="action_report_fleet_utilization" model="ir.actions.report">
+        <field name="name">Fleet Utilization Report</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">car_rental.report_fleet_utilization</field>
+        <field name="report_file">car_rental.report_fleet_utilization</field>
+        <field name="print_report_name">'Fleet Utilization Report'</field>
+        <field name="binding_model_id" ref="fleet.model_fleet_vehicle"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- ================================================================ -->
+    <!-- Contract Reports (Model: car_rental.contract)                    -->
+    <!-- ================================================================ -->
+
+    <!-- Rental Contracts: lists contracts with customer, vehicle, dates, state, and financial amounts when available -->
+    <record id="action_report_rental_contracts" model="ir.actions.report">
+        <field name="name">Rental Contracts Report</field>
+        <field name="model">car_rental.contract</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">car_rental.report_rental_contracts</field>
+        <field name="report_file">car_rental.report_rental_contracts</field>
+        <field name="print_report_name">'Rental Contracts Report'</field>
+        <field name="binding_model_id" ref="model_car_rental_contract"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Upcoming Returns: ongoing contracts expected to return within the selected date range (default: next 7 days) -->
+    <record id="action_report_upcoming_returns" model="ir.actions.report">
+        <field name="name">Upcoming Returns Report</field>
+        <field name="model">car_rental.contract</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">car_rental.report_upcoming_returns</field>
+        <field name="report_file">car_rental.report_upcoming_returns</field>
+        <field name="print_report_name">'Upcoming Returns Report'</field>
+        <field name="binding_model_id" ref="model_car_rental_contract"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Overdue Rentals: ongoing contracts past their planned end date with no actual return date recorded -->
+    <record id="action_report_overdue_rentals" model="ir.actions.report">
+        <field name="name">Overdue Rentals Report</field>
+        <field name="model">car_rental.contract</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">car_rental.report_overdue_rentals</field>
+        <field name="report_file">car_rental.report_overdue_rentals</field>
+        <field name="print_report_name">'Overdue Rentals Report'</field>
+        <field name="binding_model_id" ref="model_car_rental_contract"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Outstanding Balances: final amount, paid amount, and remaining balance matching contract records -->
+    <record id="action_report_outstanding_balances" model="ir.actions.report">
+        <field name="name">Outstanding Balances Report</field>
+        <field name="model">car_rental.contract</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">car_rental.report_outstanding_balances</field>
+        <field name="report_file">car_rental.report_outstanding_balances</field>
+        <field name="print_report_name">'Outstanding Balances Report'</field>
+        <field name="binding_model_id" ref="model_car_rental_contract"/>
+        <field name="binding_type">report</field>
+        <field name="groups_id" eval="[(4, ref('car_rental.group_agent')), (4, ref('car_rental.group_rental_cashier')), (4, ref('car_rental.group_rental_manager')), (4, ref('car_rental.group_rental_admin')), (4, ref('base.group_system'))]"/>
+    </record>
+
+    <!-- ================================================================ -->
+    <!-- Customer Reports (Model: res.partner)                            -->
+    <!-- ================================================================ -->
+
+    <!-- Customer Rental History: displays past and current rental contracts grouped by customer -->
+    <record id="action_report_customer_rental_history" model="ir.actions.report">
+        <field name="name">Customer Rental History Report</field>
+        <field name="model">res.partner</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">car_rental.report_customer_rental_history</field>
+        <field name="report_file">car_rental.report_customer_rental_history</field>
+        <field name="print_report_name">'Customer Rental History Report'</field>
+        <field name="binding_model_id" ref="base.model_res_partner"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- ================================================================ -->
+    <!-- Maintenance Reports (Model: fleet.vehicle.log.services)          -->
+    <!-- ================================================================ -->
+
+    <!-- Maintenance History: lists service logs with date, vehicle, type, vendor, odometer, cost, and stage -->
+    <record id="action_report_maintenance_history" model="ir.actions.report">
+        <field name="name">Maintenance History Report</field>
+        <field name="model">fleet.vehicle.log.services</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">car_rental.report_maintenance_history</field>
+        <field name="report_file">car_rental.report_maintenance_history</field>
+        <field name="print_report_name">'Maintenance History Report'</field>
+        <field name="binding_model_id" ref="fleet.model_fleet_vehicle_log_services"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Maintenance Cost by Vehicle: aggregates service count, total cost, and average cost per vehicle -->
+    <record id="action_report_maintenance_cost_by_vehicle" model="ir.actions.report">
+        <field name="name">Maintenance Cost by Vehicle Report</field>
+        <field name="model">fleet.vehicle.log.services</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">car_rental.report_maintenance_cost_by_vehicle</field>
+        <field name="report_file">car_rental.report_maintenance_cost_by_vehicle</field>
+        <field name="print_report_name">'Maintenance Cost by Vehicle Report'</field>
+        <field name="binding_model_id" ref="fleet.model_fleet_vehicle_log_services"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- ================================================================ -->
+    <!-- Payment Reports (Model: car_rental.payment)                      -->
+    <!-- ================================================================ -->
+
+    <!-- Payment Register: lists payments (receipts) and approved deposit refunds/reversals -->
+    <record id="action_report_payment_register" model="ir.actions.report">
+        <field name="name">Payment Register Report</field>
+        <field name="model">car_rental.payment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">car_rental.report_payment_register</field>
+        <field name="report_file">car_rental.report_payment_register</field>
+        <field name="print_report_name">'Payment Register Report'</field>
+        <field name="binding_model_id" ref="model_car_rental_payment"/>
+        <field name="binding_type">report</field>
+        <field name="groups_id" eval="[(4, ref('car_rental.group_agent')), (4, ref('car_rental.group_rental_cashier')), (4, ref('car_rental.group_rental_manager')), (4, ref('car_rental.group_rental_admin')), (4, ref('base.group_system'))]"/>
+    </record>
+
+    <!-- ================================================================ -->
+    <!-- Deposit Settlement Report (Model: car_rental.deposit.settlement) -->
+    <!-- ================================================================ -->
+
+    <!-- Deposit Refund / Application: displays deposit refunds, applications, and reversals per contract -->
+    <record id="action_report_deposit_settlement" model="ir.actions.report">
+        <field name="name">Deposit Refund / Application Report</field>
+        <field name="model">car_rental.deposit.settlement</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">car_rental.report_deposit_settlement</field>
+        <field name="report_file">car_rental.report_deposit_settlement</field>
+        <field name="print_report_name">'Deposit Settlement Report'</field>
+        <field name="binding_model_id" ref="model_car_rental_deposit_settlement"/>
+        <field name="binding_type">report</field>
+        <field name="groups_id" eval="[(4, ref('car_rental.group_agent')), (4, ref('car_rental.group_rental_cashier')), (4, ref('car_rental.group_rental_manager')), (4, ref('car_rental.group_rental_admin')), (4, ref('base.group_system'))]"/>
+    </record>
+</odoo>

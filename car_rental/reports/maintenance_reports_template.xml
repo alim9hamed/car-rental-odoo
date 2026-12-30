@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Maintenance History Report Template -->
+    <template id="report_maintenance_history">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <div class="oe_structure"/>
+                    <h2>Maintenance History Report</h2>
+
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <strong>Report Date:</strong>
+                            <span style="white-space: nowrap;" t-out="report_date"/>
+                            <t t-if="date_from or date_to">
+                                <br/>
+                                <strong>Period:</strong>
+                                <span style="white-space: nowrap;" t-out="date_from or '-'"/> to
+                                <span style="white-space: nowrap;" t-out="date_to or '-'"/>
+                            </t>
+                        </div>
+                        <div class="col-6 text-end">
+                            <t t-if="state_filter">
+                                <strong>Stage:</strong>
+                                <span t-out="state_labels.get(state_filter, state_filter)"/>
+                                <br/>
+                            </t>
+                            <strong>Total Records:</strong>
+                            <span t-out="len(rows)"/>
+                        </div>
+                    </div>
+
+                    <table class="table table-sm table-striped">
+                        <thead>
+                            <tr>
+                                <th style="white-space: nowrap;">Date</th>
+                                <th>Vehicle</th>
+                                <th>Service Type</th>
+                                <th>Vendor</th>
+                                <th>Description</th>
+                                <th class="text-end">Odometer</th>
+                                <th class="text-end">Cost</th>
+                                <th>Stage</th>
+                                <th t-if="has_next_service_date" style="white-space: nowrap;">Next Service</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="rows" t-as="row">
+                                <t t-set="service" t-value="row['service']"/>
+                                <tr>
+                                    <td style="white-space: nowrap;"><span t-out="service.date or '-'"/></td>
+                                    <td><span t-out="service.vehicle_id.name or '-'"/></td>
+                                    <td><span t-out="service.service_type_id.name or '-'"/></td>
+                                    <td><span t-out="service.vendor_id.name or '-'"/></td>
+                                    <td><span t-out="service.description or '-'"/></td>
+                                    <td class="text-end">
+                                        <span t-out="service.odometer or 0"/>
+                                        <span t-if="service.odometer_unit" t-out="service.odometer_unit"/>
+                                    </td>
+                                    <td class="text-end" style="white-space: nowrap;">
+                                        <span t-out="service.amount or 0.0"
+                                              t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
+                                    </td>
+                                    <td><span t-out="row['state_label']"/></td>
+                                    <td t-if="has_next_service_date" style="white-space: nowrap;">
+                                        <span t-out="row['next_service_date'] or '-'"/>
+                                    </td>
+                                </tr>
+                            </t>
+                            <tr t-if="not rows">
+                                <td t-att-colspan="9 if has_next_service_date else 8" class="text-center text-muted">
+                                    No maintenance records found for the selected criteria.
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot t-if="rows">
+                            <tr class="table-light">
+                                <td colspan="6" class="text-end">
+                                    <strong>Total Cost<t t-if="cancelled_count"> (excl. cancelled)</t></strong>
+                                </td>
+                                <td class="text-end" style="white-space: nowrap;">
+                                    <strong t-out="total_cost"
+                                            t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </td>
+                                <td t-att-colspan="2 if has_next_service_date else 1"/>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!-- Maintenance Cost by Vehicle Report Template -->
+    <template id="report_maintenance_cost_by_vehicle">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <div class="oe_structure"/>
+                    <h2>Maintenance Cost by Vehicle Report</h2>
+
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <strong>Report Date:</strong>
+                            <span style="white-space: nowrap;" t-out="report_date"/>
+                            <t t-if="date_from or date_to">
+                                <br/>
+                                <strong>Period:</strong>
+                                <span style="white-space: nowrap;" t-out="date_from or '-'"/> to
+                                <span style="white-space: nowrap;" t-out="date_to or '-'"/>
+                            </t>
+                        </div>
+                        <div class="col-6 text-end">
+                            <t t-if="state_filter">
+                                <strong>Stage:</strong>
+                                <span t-out="state_labels.get(state_filter, state_filter)"/>
+                                <br/>
+                            </t>
+                            <strong>Vehicles:</strong>
+                            <span t-out="len(rows)"/>
+                        </div>
+                    </div>
+
+                    <table class="table table-sm table-striped">
+                        <thead>
+                            <tr>
+                                <th>Ref</th>
+                                <th>Vehicle</th>
+                                <th>Plate</th>
+                                <th class="text-end">Service Count</th>
+                                <th style="white-space: nowrap;">Last Service Date</th>
+                                <th class="text-end">Total Cost</th>
+                                <th class="text-end">Average Cost</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="rows" t-as="row">
+                                <t t-set="vehicle" t-value="row['vehicle']"/>
+                                <tr>
+                                    <td><span t-out="vehicle.rental_ref or '-'"/></td>
+                                    <td><span t-out="vehicle.name or vehicle.display_name"/></td>
+                                    <td><span t-out="vehicle.license_plate or '-'"/></td>
+                                    <td class="text-end" t-out="row['service_count']"/>
+                                    <td style="white-space: nowrap;"><span t-out="row['last_service_date'] or '-'"/></td>
+                                    <td class="text-end" style="white-space: nowrap;">
+                                        <span t-out="row['total_cost']"
+                                              t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
+                                    </td>
+                                    <td class="text-end" style="white-space: nowrap;">
+                                        <span t-out="row['avg_cost']"
+                                              t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
+                                    </td>
+                                </tr>
+                            </t>
+                            <tr t-if="not rows">
+                                <td colspan="7" class="text-center text-muted">
+                                    No maintenance costs found for the selected criteria.
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot t-if="rows">
+                            <tr class="table-light">
+                                <td colspan="3" class="text-end"><strong>Grand Total</strong></td>
+                                <td class="text-end"><strong t-out="total_services"/></td>
+                                <td/>
+                                <td class="text-end">
+                                    <strong t-out="grand_total"
+                                            t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </td>
+                                <td/>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

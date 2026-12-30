@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Payment Register Report Template -->
+    <template id="report_payment_register">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <div class="oe_structure"/>
+                    <h2>Payment Register Report</h2>
+
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <strong>Report Date:</strong>
+                            <span style="white-space: nowrap;" t-out="report_date"/>
+                            <t t-if="date_from or date_to">
+                                <br/>
+                                <strong>Period:</strong>
+                                <span style="white-space: nowrap;" t-out="date_from or '-'"/> to
+                                <span style="white-space: nowrap;" t-out="date_to or '-'"/>
+                            </t>
+                        </div>
+                        <div class="col-6 text-end">
+                            <t t-if="state_filter">
+                                <strong>Status:</strong>
+                                <span t-out="state_labels.get(state_filter, state_filter)"/>
+                                <br/>
+                            </t>
+                            <strong>Total Entries:</strong>
+                            <span t-out="len(rows)"/>
+                        </div>
+                    </div>
+
+                    <div t-if="excluded_count" class="alert alert-info py-2 small" role="alert">
+                        <strong>Note:</strong>
+                        <span t-out="excluded_count"/> draft or cancelled payment(s) are shown below
+                        for reference and excluded from confirmed totals.
+                        Approved deposit refunds (net of refund reversals) are included in totals.
+                    </div>
+                    <div t-else="" class="alert alert-light border py-2 small" role="alert">
+                        Totals include <strong>Confirmed</strong> payments and <strong>Approved</strong>
+                        deposit refunds (net of refund reversals).
+                    </div>
+
+                    <table class="table table-sm table-bordered mb-3">
+                        <thead>
+                            <tr class="table-light">
+                                <th class="text-end">Rental Receipts</th>
+                                <th class="text-end">Security Deposits</th>
+                                <th class="text-end">Other Receipts</th>
+                                <th class="text-end">Total Receipts</th>
+                                <th class="text-end">Total Refunds (Net)</th>
+                                <th class="text-end">Net Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="text-end" style="white-space: nowrap;">
+                                    <span t-out="totals['rental_receipts']"
+                                          t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </td>
+                                <td class="text-end" style="white-space: nowrap;">
+                                    <span t-out="totals['deposit_receipts']"
+                                          t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </td>
+                                <td class="text-end" style="white-space: nowrap;">
+                                    <span t-out="totals['other_receipts']"
+                                          t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </td>
+                                <td class="text-end" style="white-space: nowrap; color: #198754;">
+                                    <strong t-out="totals['receipts']"
+                                            t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </td>
+                                <td class="text-end" style="white-space: nowrap; color: #dc3545;">
+                                    <strong t-out="totals['refunds']"
+                                            t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </td>
+                                <td class="text-end" style="white-space: nowrap;">
+                                    <strong t-out="totals['net']"
+                                            t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <table class="table table-sm table-striped">
+                        <thead>
+                            <tr>
+                                <th>Reference</th>
+                                <th style="white-space: nowrap;">Date</th>
+                                <th>Contract</th>
+                                <th>Customer</th>
+                                <th>Category</th>
+                                <th>Type</th>
+                                <th>Method</th>
+                                <th>Ext. Ref / Payment</th>
+                                <th>Status</th>
+                                <th class="text-end">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="rows" t-as="row">
+                                <tr>
+                                    <td><span t-out="row['reference']"/></td>
+                                    <td style="white-space: nowrap;"><span t-out="row['date']"/></td>
+                                    <td><span t-out="row['contract_name']"/></td>
+                                    <td><span t-out="row['customer_name']"/></td>
+                                    <td style="white-space: nowrap;">
+                                        <span t-if="row['category'] == 'refund'" style="color: #dc3545; font-weight: bold;">Refund</span>
+                                        <span t-elif="row['category'] == 'refund_reversal'" style="color: #0d6efd; font-weight: bold;">Refund Reversal</span>
+                                        <span t-else="" style="color: #198754; font-weight: bold;">Receipt</span>
+                                    </td>
+                                    <td><span t-out="row['type_label']"/></td>
+                                    <td><span t-out="row['method_label']"/></td>
+                                    <td><span t-out="row['ext_ref']"/></td>
+                                    <td><span t-out="row['state_label']"/></td>
+                                    <td class="text-end" style="white-space: nowrap;">
+                                        <span t-out="row['signed_amount']"
+                                              t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
+                                    </td>
+                                </tr>
+                            </t>
+                            <tr t-if="not rows">
+                                <td colspan="10" class="text-center text-muted">
+                                    No payments or deposit refunds found for the selected criteria.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

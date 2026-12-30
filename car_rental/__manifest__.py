@@ -44,7 +44,8 @@
         "data/car_sequence.xml",
         "data/contract_sequence.xml",
         'data/payment_sequence.xml',
-         "data/maintenance_sequence.xml",
+        "data/maintenance_sequence.xml",
+        "data/vehicle_state_cron.xml",
         "views/contract_views.xml",
         "views/contract_allocation_views.xml",
         "views/payment_method_views.xml",
@@ -57,6 +58,13 @@
         "wizard/replacement_wizard.xml",
         "views/menu.xml",
         "views/customer_document_views.xml",
+        "reports/vehicle_reports_template.xml",
+        "reports/contract_reports_template.xml",
+        "reports/customer_reports_template.xml",
+        "reports/maintenance_reports_template.xml",
+        "reports/payment_reports_template.xml",
+        "reports/deposit_reports_template.xml",
+        "reports/report_actions.xml",
     ],
     # only loaded in demonstration mode
     'demo': [

@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Deposit Refund / Application Report Template -->
+    <template id="report_deposit_settlement">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <div class="oe_structure"/>
+                    <h2>Deposit Refund / Application Report</h2>
+
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <strong>Report Date:</strong>
+                            <span style="white-space: nowrap;" t-out="report_date"/>
+                            <t t-if="date_from or date_to">
+                                <br/>
+                                <strong>Period:</strong>
+                                <span style="white-space: nowrap;" t-out="date_from or '-'"/> to
+                                <span style="white-space: nowrap;" t-out="date_to or '-'"/>
+                            </t>
+                        </div>
+                        <div class="col-6 text-end">
+                            <t t-if="state_filter">
+                                <strong>Status:</strong>
+                                <span t-out="state_labels.get(state_filter, state_filter)"/>
+                                <br/>
+                            </t>
+                            <t t-if="transaction_type_filter">
+                                <strong>Movement Type:</strong>
+                                <span t-out="type_labels.get(transaction_type_filter, transaction_type_filter)"/>
+                                <br/>
+                            </t>
+                            <strong>Total Movements:</strong>
+                            <span t-out="len(rows)"/>
+                        </div>
+                    </div>
+
+                    <!-- Summary KPIs -->
+                    <table class="table table-sm table-bordered mb-4">
+                        <thead>
+                            <tr class="table-light">
+                                <th class="text-end">Deposit Received</th>
+                                <th class="text-end">Applied (Approved)</th>
+                                <th class="text-end">Refunded (Approved)</th>
+                                <th class="text-end">Reversed (Approved)</th>
+                                <th class="text-end">Available Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="text-end" style="white-space: nowrap; color: #198754;">
+                                    <strong t-out="totals['deposit_received']"
+                                            t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </td>
+                                <td class="text-end" style="white-space: nowrap;">
+                                    <strong t-out="totals['contract_applied']"
+                                            t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </td>
+                                <td class="text-end" style="white-space: nowrap; color: #dc3545;">
+                                    <strong t-out="totals['contract_refunded']"
+                                            t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </td>
+                                <td class="text-end" style="white-space: nowrap; color: #0d6efd;">
+                                    <strong t-out="totals['contract_reversed']"
+                                            t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </td>
+                                <td class="text-end" style="white-space: nowrap;">
+                                    <strong t-out="totals['available']"
+                                            t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Per-Contract Deposit Balance Summary -->
+                    <t t-if="contract_summaries">
+                        <h4 class="border-bottom pb-1 mb-2">Contract Deposit Summary</h4>
+                        <table class="table table-sm table-striped mb-4">
+                            <thead>
+                                <tr>
+                                    <th>Contract</th>
+                                    <th>Customer</th>
+                                    <th class="text-end">Deposit Received</th>
+                                    <th class="text-end">Approved Deductions</th>
+                                    <th class="text-end">Applied</th>
+                                    <th class="text-end">Refunded</th>
+                                    <th class="text-end">Reversed</th>
+                                    <th class="text-end">Available</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="contract_summaries" t-as="summary">
+                                    <t t-set="c" t-value="summary['contract']"/>
+                                    <tr>
+                                        <td><span t-out="c.name or '-'"/></td>
+                                        <td><span t-out="c.customer_id.name or '-'"/></td>
+                                        <td class="text-end" style="white-space: nowrap;">
+                                            <span t-out="summary['deposit_received']"
+                                                  t-options='{"widget": "monetary", "display_currency": summary["currency"]}'/>
+                                        </td>
+                                        <td class="text-end" style="white-space: nowrap;">
+                                            <span t-out="summary['approved_deductions']"
+                                                  t-options='{"widget": "monetary", "display_currency": summary["currency"]}'/>
+                                        </td>
+                                        <td class="text-end" style="white-space: nowrap;">
+                                            <span t-out="summary['applied']"
+                                                  t-options='{"widget": "monetary", "display_currency": summary["currency"]}'/>
+                                        </td>
+                                        <td class="text-end" style="white-space: nowrap;">
+                                            <span t-out="summary['refunded']"
+                                                  t-options='{"widget": "monetary", "display_currency": summary["currency"]}'/>
+                                        </td>
+                                        <td class="text-end" style="white-space: nowrap;">
+                                            <span t-out="summary['reversed']"
+                                                  t-options='{"widget": "monetary", "display_currency": summary["currency"]}'/>
+                                        </td>
+                                        <td class="text-end" style="white-space: nowrap;">
+                                            <strong t-out="summary['available']"
+                                                    t-options='{"widget": "monetary", "display_currency": summary["currency"]}'/>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                            <tfoot class="table-light">
+                                <tr>
+                                    <td colspan="2" class="text-end"><strong>Totals</strong></td>
+                                    <td class="text-end" style="white-space: nowrap;">
+                                        <strong t-out="totals['deposit_received']"
+                                                t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                    </td>
+                                    <td class="text-end" style="white-space: nowrap;">
+                                        <strong t-out="totals['approved_deductions']"
+                                                t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                    </td>
+                                    <td class="text-end" style="white-space: nowrap;">
+                                        <strong t-out="totals['contract_applied']"
+                                                t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                    </td>
+                                    <td class="text-end" style="white-space: nowrap;">
+                                        <strong t-out="totals['contract_refunded']"
+                                                t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                    </td>
+                                    <td class="text-end" style="white-space: nowrap;">
+                                        <strong t-out="totals['contract_reversed']"
+                                                t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                    </td>
+                                    <td class="text-end" style="white-space: nowrap;">
+                                        <strong t-out="totals['available']"
+                                                t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </t>
+
+                    <!-- Settlement Movements Detail -->
+                    <h4 class="border-bottom pb-1 mb-2">Settlement Movements</h4>
+                    <table class="table table-sm table-striped">
+                        <thead>
+                            <tr>
+                                <th style="white-space: nowrap;">Date</th>
+                                <th>Reference</th>
+                                <th>Contract</th>
+                                <th>Customer</th>
+                                <th>Type</th>
+                                <th>Deduction / Reversal</th>
+                                <th>Deposit Payment</th>
+                                <th>Reason</th>
+                                <th>Approved By</th>
+                                <th>Status</th>
+                                <th class="text-end">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="rows" t-as="row">
+                                <t t-set="s" t-value="row['settlement']"/>
+                                <tr>
+                                    <td style="white-space: nowrap;"><span t-out="s.date or '-'"/></td>
+                                    <td><span t-out="s.reference or '-'"/></td>
+                                    <td><span t-out="s.contract_id.name or '-'"/></td>
+                                    <td><span t-out="s.contract_id.customer_id.name or '-'"/></td>
+                                    <td style="white-space: nowrap;">
+                                        <span t-if="s.transaction_type == 'apply'" style="color: #0d6efd; font-weight: bold;" t-out="row['type_label']"/>
+                                        <span t-elif="s.transaction_type == 'refund'" style="color: #dc3545; font-weight: bold;" t-out="row['type_label']"/>
+                                        <span t-else="" style="color: #198754; font-weight: bold;" t-out="row['type_label']"/>
+                                    </td>
+                                    <td><span t-out="row['link_label']"/></td>
+                                    <td><span t-out="s.payment_id.name or '-'"/></td>
+                                    <td><span t-out="s.reason or '-'"/></td>
+                                    <td><span t-out="s.user_id.name or '-'"/></td>
+                                    <td style="white-space: nowrap;">
+                                        <span t-if="s.state == 'approved'" style="color: #198754; font-weight: bold;" t-out="row['state_label']"/>
+                                        <span t-elif="s.state == 'pending'" style="color: #b45309; font-weight: bold;" t-out="row['state_label']"/>
+                                        <span t-elif="s.state == 'rejected'" style="color: #dc3545; font-weight: bold;" t-out="row['state_label']"/>
+                                        <span t-else="" style="color: #6c757d; font-weight: bold;" t-out="row['state_label']"/>
+                                    </td>
+                                    <td class="text-end" style="white-space: nowrap;">
+                                        <span t-out="row['signed_amount']"
+                                              t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
+                                    </td>
+                                </tr>
+                            </t>
+                            <tr t-if="not rows">
+                                <td colspan="11" class="text-center text-muted">
+                                    No deposit settlement movements found for the selected criteria.
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot t-if="rows">
+                            <tr class="table-light">
+                                <td colspan="10" class="text-end">
+                                    <strong>Net Approved Movements (Applied + Refunded - Reversed)</strong>
+                                </td>
+                                <td class="text-end" style="white-space: nowrap;">
+                                    <strong t-out="totals['net_movement']"
+                                            t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    <p t-if="rows" class="small text-muted">
+                        Note: In the movements table, negative amounts reduce the held deposit balance
+                        (Apply / Refund), and positive amounts restore it (Reversal). Only
+                        <strong>Approved</strong> movements are included in totals and available balances.
+                    </p>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>
