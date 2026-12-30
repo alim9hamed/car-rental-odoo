@@ -249,7 +249,7 @@
     </record>
 
     <record id="action_rental_vehicle" model="ir.actions.act_window">
-        <field name="name">Rental Vehicles</field>
+        <field name="name">Cars</field>
         <field name="res_model">fleet.vehicle</field>
         <field name="view_mode">tree,form,kanban</field>
         <field name="domain">[('is_rental_vehicle', '=', True)]</field>

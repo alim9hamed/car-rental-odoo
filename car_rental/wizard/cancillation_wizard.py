@@ -6,7 +6,7 @@ class RentalContractCancelWizard(models.TransientModel):
     _name = "rental.contract.cancel.wizard"
     _description = "Cancel Rental Contract"
 
-    contract_id = fields.Many2one("car.rental.contract", required=True, readonly=True)
+    contract_id = fields.Many2one("car_rental.contract", required=True, readonly=True)
     cancellation_reason = fields.Text(string="Cancellation Reason", required=True)
 
     def action_confirm(self):

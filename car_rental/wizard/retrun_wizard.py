@@ -7,7 +7,7 @@ class RentalContractReturnWizard(models.TransientModel):
     _description = "Return Rental Contract"
 
     contract_id = fields.Many2one(
-        "car.rental.contract", string="Contract", required=True, readonly=True
+        "car_rental.contract", string="Contract", required=True, readonly=True
     )
     actual_return_date = fields.Date(required=True, default=fields.Date.context_today)
     return_notes = fields.Text()

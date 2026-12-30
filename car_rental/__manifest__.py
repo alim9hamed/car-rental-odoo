@@ -53,6 +53,8 @@
         "views/car_views.xml",
         "views/vehicle_history_views.xml",
         "wizard/swap_wizard.xml",
+        "wizard/cancillation_wizard.xml",
+        "wizard/retrun_wizard.xml",
         "views/res_partner_views.xml",
         "views/maintenance_views.xml",
         "wizard/replacement_wizard.xml",

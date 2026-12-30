@@ -5,9 +5,7 @@ from odoo.exceptions import AccessError
 
 FINANCIAL_GROUPS = (
     'car_rental.group_agent',
-    'car_rental.group_rental_cashier',
     'car_rental.group_rental_manager',
-    'car_rental.group_rental_admin',
     'base.group_system',
 )
 

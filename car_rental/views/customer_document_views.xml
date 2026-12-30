@@ -112,7 +112,7 @@
 
 
     <record id="action_customer_documents" model="ir.actions.act_window">
-        <field name="name">Customer Documents</field>
+        <field name="name">Documents</field>
         <field name="res_model">car_rental.document</field>
         <field name="view_mode">tree,form</field>
     </record>

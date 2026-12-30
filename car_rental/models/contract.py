@@ -31,8 +31,8 @@ class Contract(models.Model):
         string="Car",
         domain=[("rental_state", "=", "available")],
     )
-    start_date = fields.Date(string="Rental Start", required=True, traking=True)
-    end_date = fields.Date(string="Rental End", required=True, traking=True)
+    start_date = fields.Date(string="Start Date", required=True, tracking=True)
+    end_date = fields.Date(string="End Date", required=True, tracking=True)
     period = fields.Integer(string="Rental Period (Days)", compute="_compute_period")
 
     actual_return_date = fields.Date(string="Return Date", readonly=True)

@@ -141,7 +141,7 @@
 
     <!-- Action -->
     <record id="car_rental_contract_action" model="ir.actions.act_window">
-        <field name="name">Rental Contracts</field>
+        <field name="name">Contracts</field>
         <field name="res_model">car_rental.contract</field>
         <field name="view_mode">tree,form</field>
         <field name="search_view_id" ref="car_rental_contract_view_search" />
