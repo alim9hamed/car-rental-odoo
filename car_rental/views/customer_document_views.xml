@@ -13,7 +13,7 @@
                 <field name="document_number"/>
                 <field name="expiry_date"/>
                 <field name="is_expired"/>
-                <field name="state"/>
+                <field name="state" readonly="1"/>
                 <field name="verified_by"/>
                 <field name="verified_at"/>
             </tree>
@@ -50,6 +50,7 @@
 
                     <field name="state"
                         widget="statusbar"
+                        readonly="1"
                         statusbar_visible="draft,submitted,verified,rejected"/>
                 </header>
 

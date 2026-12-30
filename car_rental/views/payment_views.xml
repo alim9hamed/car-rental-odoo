@@ -13,7 +13,7 @@
                 <field name="payment_method_id"/>
                 <field name="amount"/>
                 <field name="currency_id" column_invisible="True"/>
-                <field name="state" widget="badge"
+                <field name="state" widget="badge" readonly="1"
                        decoration-success="state == 'confirmed'"
                        decoration-danger="state == 'cancelled'"
                        decoration-warning="state == 'draft'"/>

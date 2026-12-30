@@ -155,7 +155,7 @@
                             <field name="date"/>
                             <field name="service_type_id"/>
                             <field name="amount"/>
-                            <field name="state"/>
+                            <field name="state" readonly="1"/>
                         </tree>
                     </field>
                 </page>
