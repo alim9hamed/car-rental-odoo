@@ -1,5 +1,5 @@
 from odoo import models, fields, api
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 
 class Car(models.Model):
     _inherit = 'fleet.vehicle'
@@ -7,6 +7,11 @@ class Car(models.Model):
     license_plate = fields.Char(copy=False,required=True)
 
     rental_ref = fields.Char(string='Reference', readonly=True, copy=False)
+    agent_id = fields.Many2one(
+        'res.users',
+        string='Rental Agent',
+        index=True,
+    )
     is_rental_vehicle = fields.Boolean(string='Rental Vehicle')
     daily_rental_rate = fields.Monetary(string='Daily Rate')
     out_of_service = fields.Boolean(string='Out of Service')
@@ -26,7 +31,10 @@ class Car(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        is_manager = self.env.user.has_group('car_rental.group_vehicle_manager')
         for vals in vals_list:
+            if not is_manager:
+                vals['agent_id'] = self.env.uid
             if not vals.get('rental_ref'):
                 vals['rental_ref'] = self.env['ir.sequence'].next_by_code('car.rental.car')
         return super().create(vals_list)
@@ -37,6 +45,11 @@ class Car(models.Model):
             car.is_available = not car.out_of_service and car.rental_state == 'available'
 
     def write(self, vals):
+        if (
+            'agent_id' in vals
+            and not self.env.user.has_group('car_rental.group_vehicle_manager')
+        ):
+            raise AccessError('Only a Vehicle Manager can reassign a rental agent.')
         result = super().write(vals)
         if 'out_of_service' in vals:
             self._update_rental_state()

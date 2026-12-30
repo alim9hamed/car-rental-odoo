@@ -76,6 +76,7 @@
                 <group string="Rental">
                     <group>
                         <field name="rental_ref"/>
+                        <field name="agent_id" groups="car_rental.group_vehicle_manager"/>
                         <field name="is_rental_vehicle"/>
                         <label for="daily_rental_rate" invisible="not is_rental_vehicle"/>
                         <div class="o_row o_hr_narrow_field" invisible="not is_rental_vehicle">

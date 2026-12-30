@@ -48,6 +48,7 @@
                     <group>
                         <group string="RENTAL INFORMATION">
                             <field name="customer_id" />
+                            <field name="agent_id" groups="car_rental.group_contract_manager"/>
                             <field name="company_id" groups="base.group_multi_company" />
                             <field name="car_id" />
                             <field name="start_date" required="1" />
