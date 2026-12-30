@@ -32,6 +32,9 @@ class Payment(models.Model):
     amount = fields.Monetary(
         string='Amount',
         currency_field='currency_id',
+        related='contract_id.amount',
+        store=True,
+        readonly=True,
         required=True
     )
     customer_id = fields.Many2one(

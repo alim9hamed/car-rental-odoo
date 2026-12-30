@@ -33,8 +33,11 @@ class Contract(models.Model):
 
     actual_return_date = fields.Date(string="Return Date", readonly=True)
     extra_charges = fields.Integer(string="Extra Charges")
-    amount = fields.Integer(
-        string="Amount", readonly=True, compute="_compute_total_rental_amount"
+    amount = fields.Monetary(
+        string="Amount",
+        currency_field="currency_id",
+        readonly=True,
+        compute="_compute_total_rental_amount",
     )
     state = fields.Selection(
         [
