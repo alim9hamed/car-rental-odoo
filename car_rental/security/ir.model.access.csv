@@ -3,5 +3,6 @@ access_car_rental_document,car.rental.document,model_car_rental_document,,1,1,1,
 access_car_rental_contract,car.rental.contract,model_car_rental_contract,,1,1,1,1
 access_car_rental_payment_method,car.rental.payment.method,model_car_rental_payment_method,base.group_user,1,1,1,1
 access_car_rental_payment,car.rental.payment,model_car_rental_payment,,1,1,1,1
+access_car_rental_replacement_wizard,car.rental.replacement_wizard,model_car_rental_replacement_wizard,,1,1,1,1
 access_car_rental_contract_vehicle_line,car.rental.contract.vehicle.line,model_car_rental_contract_vehicle_line,base.group_user,1,1,1,1
 access_car_rental_swap_wizard,car.rental.swap.wizard,model_car_rental_swap_wizard,base.group_user,1,1,1,1

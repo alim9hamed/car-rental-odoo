@@ -53,3 +53,52 @@ class Maintenace(models.Model):
 
         if maintenance:
             raise ValidationError("This vehicle is currently under maintenance.")
+
+    @api.model
+    def check_vehicle_maintenance(self, vehicle):
+        maintenance = self.search([
+            ('vehicle_id', '=', vehicle.id),
+            ('state', '=', 'running'),
+        ], limit=1)
+
+        if maintenance:
+            raise ValidationError(
+                "This vehicle is currently under maintenance."
+            )
+
+    def _get_ongoing_contract(self):
+
+        self.ensure_one()
+        contract = self.env['car_rental.contract'].search([
+            ('car_id', '=', self.vehicle_id.id),
+            ('state', '=', 'ongoing'),
+        ], limit=1)
+
+        return contract
+
+    def action_start_maintenance(self):
+
+        self.ensure_one()
+
+        contract = self._get_ongoing_contract()
+
+        if contract:
+            return {
+                'type': 'ir.actions.act_window',
+                'name': 'Replace Vehicle',
+                'res_model': 'car.rental.replacement.wizard',
+                'view_mode': 'form',
+                'target': 'new',
+                'context': {
+                    'default_contract_id': contract.id,
+                    'default_original_vehicle_id': self.vehicle_id.id,
+                    'default_maintenance_id': self.id,
+                },
+            }
+
+        self.write({
+            'state': 'running'
+        })
+
+        return True
+  

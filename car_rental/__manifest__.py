@@ -54,6 +54,7 @@
         "wizard/swap_wizard.xml",
         "views/res_partner_views.xml",
         "views/maintenance_views.xml",
+        "wizard/replacement_wizard.xml",
         "views/menu.xml",
         "views/customer_document_views.xml",
     ],

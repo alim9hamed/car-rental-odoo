@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_car_rental_replacement_wizard" model="ir.ui.view">
+        <field name="name">car.rental.replacement.wizard.form</field>
+        <field name="model">car.rental.replacement.wizard</field>
+
+        <field name="arch" type="xml">
+            <form string="Replace Vehicle">
+
+                <group>
+                    <field name="contract_id"/>
+                    <field name="original_vehicle_id"/>
+                    <field name="maintenance_id"/>
+                </group>
+
+        <separator string="Available Replacement Vehicles"/>
+
+<field name="available_vehicle_ids" invisible="1"/>
+
+<group>
+    <field name="replacement_vehicle_id"
+           domain="[('id', 'in', available_vehicle_ids)]"
+           invisible="not available_vehicle_ids"
+           required="available_vehicle_ids"/>
+
+    <field name="manager_id"
+           invisible="available_vehicle_ids"
+           required="not available_vehicle_ids"/>
+</group>
+
+<footer>
+    <button name="action_confirm_replacement"
+            string="Confirm Replacement"
+            type="object"
+            class="btn-primary"
+            invisible="not available_vehicle_ids"/>
+
+    <button name="action_escalate_to_manager"
+            string="Escalate to Manager"
+            type="object"
+            class="btn-primary"
+            invisible="available_vehicle_ids"/>
+
+    <button string="Cancel"
+            special="cancel"
+            class="btn-secondary"/>
+</footer>
+
+            </form>
+        </field>
+    </record>
+
+</odoo>
