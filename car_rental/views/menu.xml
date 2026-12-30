@@ -50,7 +50,7 @@
               sequence="50"/> -->
 
     <menuitem id="car_fleet_maintenance_menu"
-              name="Fleet Maintenance"
+              name="Maintenance"
               parent="menu_car_rental_root"
               action="car_rental_fleet_maintenance_action"
               sequence="55"/>
