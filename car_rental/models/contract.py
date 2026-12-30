@@ -15,7 +15,6 @@ class Contract(models.Model):
         "res.currency", string="Currency", related="company_id.currency_id"
     )
     customer_id = fields.Many2one("res.partner", string="Customer")
-    driver_id = fields.Many2one("res.partner", string="Driver")
     car_id = fields.Many2one(
         "fleet.vehicle",
         string="Vehicle",

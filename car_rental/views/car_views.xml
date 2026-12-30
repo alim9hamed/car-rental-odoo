@@ -6,9 +6,7 @@
         <field name="inherit_id" ref="fleet.fleet_vehicle_view_form"/>
         <field name="arch" type="xml">
             <!-- Header -->
-            <xpath expr="//header/button[@name='action_accept_driver_change']" position="attributes">
-                <attribute name="invisible">1</attribute>
-            </xpath>
+            <xpath expr="//header/button[@name='action_accept_driver_change']" position="replace"/>
             <xpath expr="//header/field[@name='state_id']" position="attributes">
                 <attribute name="invisible">1</attribute>
             </xpath>
@@ -38,10 +36,11 @@
                 <attribute name="invisible">1</attribute>
             </xpath>
 
-            <!-- Hide entire Driver group (not in Phase 1 requirements) -->
-            <xpath expr="//group[@col='2']/group[field[@name='driver_id']]" position="attributes">
-                <attribute name="invisible">1</attribute>
+            <xpath expr="//sheet/group[@col='2']" position="before">
+                <field name="active" invisible="1"/>
+                <field name="vehicle_type" invisible="1"/>
             </xpath>
+            <xpath expr="//group[@col='2']/group[field[@name='driver_id']]" position="replace"/>
 
             <!-- Hide fields in Vehicle group not mentioned in BRD/PRD -->
             <xpath expr="//field[@name='category_id']" position="attributes">
@@ -185,12 +184,8 @@
             <xpath expr="//field[@name='manager_id']" position="attributes">
                 <attribute name="column_invisible">1</attribute>
             </xpath>
-            <xpath expr="//field[@name='driver_id']" position="attributes">
-                <attribute name="column_invisible">1</attribute>
-            </xpath>
-            <xpath expr="//field[@name='future_driver_id']" position="attributes">
-                <attribute name="column_invisible">1</attribute>
-            </xpath>
+            <xpath expr="//field[@name='driver_id']" position="replace"/>
+            <xpath expr="//field[@name='future_driver_id']" position="replace"/>
             <xpath expr="//field[@name='co2']" position="attributes">
                 <attribute name="column_invisible">1</attribute>
             </xpath>
