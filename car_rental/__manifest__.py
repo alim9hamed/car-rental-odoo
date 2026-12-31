@@ -4,7 +4,25 @@
     'summary': "Manage car rentals, contracts, maintenance, and payments",
 
     'description': """
-        Long description of module's purpose
+        Car Rental Management System
+
+        This module provides a complete solution for managing car rental
+        operations within Odoo.
+
+        Key Features:
+        - Manage vehicles and their information.
+        - Manage customers and customer documents.
+        - Create and manage rental contracts.
+        - Allocate vehicles to rental contracts.
+        - Track vehicle availability and rental history.
+        - Manage vehicle maintenance and service records.
+        - Handle rental payments and payment methods.
+        - Manage security groups and access permissions.
+        - Support vehicle replacement during rental operations.
+
+        The module helps streamline rental workflows, improve vehicle
+        tracking, and simplify the management of customers, contracts,
+        payments, and maintenance activities.
     """,
 
     'author': "ARABIA",
@@ -26,20 +44,33 @@
         "data/car_sequence.xml",
         "data/contract_sequence.xml",
         'data/payment_sequence.xml',
-         "data/maintenance_sequence.xml",
+        "data/maintenance_sequence.xml",
+        "data/maintenance_notification_template.xml",
+        "data/maintenance_notification_cron.xml",
+        "data/vehicle_state_cron.xml",
+        "views/res_users_views.xml",
         "views/contract_views.xml",
         "views/contract_allocation_views.xml",
         "views/payment_method_views.xml",
         "views/payment_views.xml",
-        # "views/deposit_deduction_views.xml",
-        # "views/deposit_settlement_views.xml",
         "views/car_views.xml",
         "views/vehicle_history_views.xml",
         "wizard/swap_wizard.xml",
+        "wizard/cancillation_wizard.xml",
+        "wizard/retrun_wizard.xml",
         "views/res_partner_views.xml",
         "views/maintenance_views.xml",
+        "wizard/replacement_wizard.xml",
         "views/menu.xml",
+        "views/maintenance_notification_views.xml",
         "views/customer_document_views.xml",
+        "reports/vehicle_reports_template.xml",
+        "reports/contract_reports_template.xml",
+        "reports/customer_reports_template.xml",
+        "reports/maintenance_reports_template.xml",
+        "reports/payment_reports_template.xml",
+        "reports/deposit_reports_template.xml",
+        "reports/report_actions.xml",
     ],
     # only loaded in demonstration mode
     'demo': [

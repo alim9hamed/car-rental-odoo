@@ -1,5 +1,5 @@
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 
 
 class Contract(models.Model):
@@ -15,7 +15,11 @@ class Contract(models.Model):
         "res.currency", string="Currency", related="company_id.currency_id"
     )
     customer_id = fields.Many2one("res.partner", string="Customer")
-    driver_id = fields.Many2one("res.partner", string="Driver")
+    agent_id = fields.Many2one(
+        "res.users",
+        string="Rental Agent",
+        index=True,
+    )
     car_id = fields.Many2one(
         "fleet.vehicle",
         string="Vehicle",
@@ -27,8 +31,8 @@ class Contract(models.Model):
         string="Car",
         domain=[("rental_state", "=", "available")],
     )
-    start_date = fields.Date(string="Rental Start", required=True, traking=True)
-    end_date = fields.Date(string="Rental End", required=True, traking=True)
+    start_date = fields.Date(string="Start Date", required=True, tracking=True)
+    end_date = fields.Date(string="End Date", required=True, tracking=True)
     period = fields.Integer(string="Rental Period (Days)", compute="_compute_period")
 
     actual_return_date = fields.Date(string="Return Date", readonly=True)
@@ -87,7 +91,10 @@ class Contract(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        is_manager = self.env.user.has_group("car_rental.group_contract_manager")
         for vals in vals_list:
+            if not is_manager:
+                vals["agent_id"] = self.env.uid
             if vals.get("name", "New") == "New":
                 vals["name"] = (
                     self.env["ir.sequence"].next_by_code("car.rental.contract") or "New"
@@ -138,6 +145,11 @@ class Contract(models.Model):
                 )
 
     def write(self, vals):
+        if (
+            "agent_id" in vals
+            and not self.env.user.has_group("car_rental.group_contract_manager")
+        ):
+            raise AccessError("Only a Contract Manager can reassign a rental agent.")
         if vals.get("state") == "returned":
             for record in self:
                 if record.state != "returned" and not record.actual_return_date:

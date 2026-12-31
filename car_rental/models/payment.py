@@ -1,5 +1,5 @@
 from odoo import models, fields, api
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 
 class Payment(models.Model):
@@ -21,6 +21,14 @@ class Payment(models.Model):
         string='Contract',
         required=True,
         ondelete='restrict'
+    )
+    agent_id = fields.Many2one(
+        'res.users',
+        string='Rental Agent',
+        related='contract_id.agent_id',
+        store=True,
+        readonly=True,
+        index=True,
     )
 
     payment_date = fields.Date(
@@ -131,7 +139,16 @@ class Payment(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        is_manager = self.env.user.has_group('car_rental.group_payment_manager')
         for vals in vals_list:
+            if not is_manager:
+                contract = self.env['car_rental.contract'].browse(
+                    vals.get('contract_id')
+                ).exists()
+                if not contract or contract.agent_id.id != self.env.uid:
+                    raise AccessError(
+                        'You can only create payments for your own contracts.'
+                    )
             if vals.get('name', 'New') == 'New':
                 vals['name'] = (
                     self.env['ir.sequence'].next_by_code(
@@ -140,6 +157,20 @@ class Payment(models.Model):
                 )
 
         return super().create(vals_list)
+
+    def write(self, vals):
+        if (
+            'contract_id' in vals
+            and not self.env.user.has_group('car_rental.group_payment_manager')
+        ):
+            contract = self.env['car_rental.contract'].browse(
+                vals['contract_id']
+            ).exists()
+            if not contract or contract.agent_id.id != self.env.uid:
+                raise AccessError(
+                    'You can only assign payments to your own contracts.'
+                )
+        return super().write(vals)
 
     @api.constrains('amount')
     def _check_amount(self):

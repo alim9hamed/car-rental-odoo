@@ -74,11 +74,3 @@ class Availability(models.AbstractModel):
                 contract=previous.contract_id.display_name,
             ))
         return True
-
-    # @api.constrains('vehicle_id', 'date_from', 'date_to', 'state')
-    # def _check_no_overlap(self):
-    #     service = self.env['car_rental.availability']
-    #     for line in self.filtered(lambda l: l.state in ('reserved', 'active')):
-    #         service._check_available(
-    #             line.vehicle_id, line.date_from, line.date_to,
-    #             exclude_lines=line)

@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vehicle Availability Report Template -->
+    <template id="report_vehicle_availability">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <div class="oe_structure"/>
+                    <h2>Vehicle Availability Report</h2>
+
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <strong>Report Date:</strong>
+                            <span style="white-space: nowrap;" t-out="report_date"/>
+                            <br/>
+                            <strong>Availability Period:</strong>
+                            <t t-if="date_from == date_to">
+                                <span style="white-space: nowrap;" t-out="date_from"/>
+                            </t>
+                            <t t-else="">
+                                <span style="white-space: nowrap;" t-out="date_from"/> to
+                                <span style="white-space: nowrap;" t-out="date_to"/>
+                            </t>
+                        </div>
+                        <div class="col-6 text-end">
+                            <t t-if="state_filter">
+                                <strong>Status Filter:</strong>
+                                <span t-out="state_labels.get(state_filter, state_filter)"/>
+                                <br/>
+                            </t>
+                            <strong>Total Vehicles:</strong>
+                            <span t-out="summary.get('total', 0)"/>
+                        </div>
+                    </div>
+
+                    <table class="table table-sm table-bordered mb-3">
+                        <thead>
+                            <tr class="table-light">
+                                <th class="text-center">Available</th>
+                                <th class="text-center">Reserved</th>
+                                <th class="text-center">Rented</th>
+                                <th class="text-center">Maintenance</th>
+                                <th class="text-center">Out of Service</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="text-center" t-out="summary.get('available', 0)"/>
+                                <td class="text-center" t-out="summary.get('reserved', 0)"/>
+                                <td class="text-center" t-out="summary.get('rented', 0)"/>
+                                <td class="text-center" t-out="summary.get('maintenance', 0)"/>
+                                <td class="text-center" t-out="summary.get('out_of_service', 0)"/>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <table class="table table-sm table-striped">
+                        <thead>
+                            <tr>
+                                <th>Ref</th>
+                                <th>Vehicle</th>
+                                <th>Plate</th>
+                                <th>Model Year</th>
+                                <th class="text-end">Daily Rate</th>
+                                <th>Status</th>
+                                <th>Available</th>
+                                <th>Active / Conflicting Contracts</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="rows" t-as="row">
+                                <t t-set="vehicle" t-value="row['vehicle']"/>
+                                <tr>
+                                    <td><span t-out="vehicle.rental_ref or '-'"/></td>
+                                    <td><span t-out="vehicle.name or vehicle.display_name"/></td>
+                                    <td><span t-out="vehicle.license_plate or '-'"/></td>
+                                    <td><span t-out="vehicle.model_year or '-'"/></td>
+                                    <td class="text-end" style="white-space: nowrap;">
+                                        <span t-out="vehicle.daily_rental_rate"
+                                              t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
+                                    </td>
+                                    <td><span t-out="row['state_label']"/></td>
+                                    <td>
+                                        <span t-if="row['is_available']" style="color: #198754; font-weight: bold;">Yes</span>
+                                        <span t-else="" style="color: #dc3545; font-weight: bold;">No</span>
+                                    </td>
+                                    <td>
+                                        <span t-if="row['conflicting_contracts']"
+                                              t-out="', '.join(row['conflicting_contracts'].mapped('name'))"/>
+                                        <span t-else="">-</span>
+                                    </td>
+                                </tr>
+                            </t>
+                            <tr t-if="not rows">
+                                <td colspan="8" class="text-center text-muted">
+                                    No vehicles found for the selected criteria.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!-- Fleet Utilization Report Template -->
+    <template id="report_fleet_utilization">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <div class="oe_structure"/>
+                    <h2>Fleet Utilization Report</h2>
+
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <strong>Period:</strong>
+                            <span style="white-space: nowrap;" t-out="date_from"/> to
+                            <span style="white-space: nowrap;" t-out="date_to"/>
+                            (<span t-out="period_days"/> days)
+                        </div>
+                        <div class="col-6 text-end">
+                            <strong>Report Date:</strong>
+                            <span style="white-space: nowrap;" t-out="report_date"/>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning" role="alert">
+                        <strong>Note:</strong> Provisional formula applied:
+                        Utilization (%) = (Rented Days / Available Fleet Days) × 100.
+                        Pending final business approval before delivery.
+                    </div>
+
+                    <table class="table table-sm table-bordered mb-3">
+                        <thead>
+                            <tr class="table-light">
+                                <th class="text-center">Vehicles</th>
+                                <th class="text-center">Total Rented Days</th>
+                                <th class="text-center">Total Available Days</th>
+                                <th class="text-center">Overall Utilization (%)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="text-center" t-out="totals.get('vehicle_count', 0)"/>
+                                <td class="text-center" t-out="totals.get('rented_days', 0)"/>
+                                <td class="text-center" t-out="totals.get('available_days', 0)"/>
+                                <td class="text-center">
+                                    <strong><span t-out="totals.get('utilization_pct', 0.0)" t-options='{"widget": "float", "precision": 2}'/>%</strong>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <table class="table table-sm table-striped">
+                        <thead>
+                            <tr>
+                                <th>Ref</th>
+                                <th>Vehicle</th>
+                                <th>Plate</th>
+                                <th>Status</th>
+                                <th class="text-end">Contracts</th>
+                                <th class="text-end">Rented Days</th>
+                                <th class="text-end">Available Days</th>
+                                <th class="text-end">Utilization (%)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="rows" t-as="row">
+                                <t t-set="vehicle" t-value="row['vehicle']"/>
+                                <tr>
+                                    <td><span t-out="vehicle.rental_ref or '-'"/></td>
+                                    <td><span t-out="vehicle.name or vehicle.display_name"/></td>
+                                    <td><span t-out="vehicle.license_plate or '-'"/></td>
+                                    <td><span t-out="row['state_label']"/></td>
+                                    <td class="text-end" t-out="row['contract_count']"/>
+                                    <td class="text-end" t-out="row['rented_days']"/>
+                                    <td class="text-end" t-out="row['available_days']"/>
+                                    <td class="text-end"><span t-out="row['utilization_pct']" t-options='{"widget": "float", "precision": 2}'/>%</td>
+                                </tr>
+                            </t>
+                            <tr t-if="not rows">
+                                <td colspan="8" class="text-center text-muted">
+                                    No vehicles found for the selected criteria.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -11,12 +11,21 @@
 
         <field name="arch" type="xml">
 
+            <!-- Hide unrelated contact-management pages for rental tenants -->
+            <xpath expr="//page[@name='contact_addresses']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='sales_purchases']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
             <!-- Add Rental Customer Checkbox -->
             <!-- Rental Information Section -->
             <xpath expr="//sheet/notebook" position="before">
 
                 <group string="Rental Information">
                     <field name="is_rental_customer" string="Rental Customer"/>
+                    <field name="agent_id" groups="car_rental.group_tenant_manager"/>
                 </group>
 
             </xpath>
@@ -41,8 +50,16 @@
 
         </field>
     </record>
-    <record id="base.action_partner_form" model="ir.actions.act_window">
+    <!-- <record id="base.action_partner_form" model="ir.actions.act_window">
         <field name="view_mode">tree,kanban,form</field>
         <field name="view_ids" eval="[(5, 0, 0)]"/>
+    </record> -->
+    <record id="car_rental_tenant_action" model="ir.actions.act_window">
+        <field name="name">Tenants</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">tree,kanban,form</field>
+        <field name="search_view_id" ref="base.view_res_partner_filter" />
+        <field name="domain">[('is_rental_customer', '=', True)]</field>
+        <field name="context">{'default_is_company': True, 'default_is_rental_customer': True}</field>
     </record>
 </odoo>

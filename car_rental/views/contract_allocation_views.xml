@@ -43,7 +43,7 @@
                             <field name="date_to"/>
                             <field name="actual_handover_at"/>
                             <field name="actual_release_at"/>
-                            <field name="state" widget="badge"
+                            <field name="state" widget="badge" readonly="1"
                                    decoration-info="state == 'reserved'"
                                    decoration-success="state == 'active'"
                                    decoration-muted="state in ('released', 'cancelled')"/>

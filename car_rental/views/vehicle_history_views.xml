@@ -16,7 +16,7 @@
                             <field name="date_to"/>
                             <field name="actual_handover_at"/>
                             <field name="actual_release_at"/>
-                            <field name="state"/>
+                            <field name="state" readonly="1"/>
                         </tree>
                     </field>
                 </page>

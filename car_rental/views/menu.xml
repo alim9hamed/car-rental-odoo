@@ -3,18 +3,18 @@
 
     <menuitem 
         id="menu_car_rental_root"
-        name="Car Rental"
+        name="ARABIA"
         sequence="10" />
 
     <menuitem
         id="menu_car_rental_tenant"
-        name="Tenant" parent="menu_car_rental_root"
-        action="contacts.action_contacts"
+        name="Tenants" parent="menu_car_rental_root"
+        action="car_rental_tenant_action"
         sequence="20" />
 
     <menuitem 
         id="menu_rental_vehicle"
-        name="Vehicles"
+        name="Cars"
         parent="menu_car_rental_root"
         action="action_rental_vehicle"
         sequence="30"/>

@@ -247,3 +247,14 @@ car_rental/
 └── demo/
     └── demo.xml
 ```
+
+## Car Rental Access Groups
+
+- Each model and wizard has separate **User** and **Manager** groups; the Manager group inherits that model's User group.
+- **Car Rental Agent** grants the User groups across rental models and wizards. Users can read, create, and edit records, but cannot delete them.
+- **Rental Manager** inherits the agent role and the Manager groups across rental models and wizards.
+- The replacement wizard User group has no access; only managers can use that wizard.
+- Agents see only their assigned rental contracts, payments, rental vehicles, maintenance records, and rental tenants. Managers can see all of these records.
+- Existing records without an assigned Rental Agent remain visible to managers until they are assigned.
+
+Payment and allocation-history deletion safeguards in the model remain in force even when a Manager group grants unlink access.

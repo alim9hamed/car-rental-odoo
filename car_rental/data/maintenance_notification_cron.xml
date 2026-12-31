@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <function model="res.users" name="write">
+        <value eval="[ref('base.user_root')]"/>
+        <value eval="{'tz': 'Africa/Cairo'}"/>
+    </function>
+
+    <data noupdate="1">
+        <record id="ir_cron_notify_technicians" model="ir.cron">
+            <field name="name">Notify Maintenance Technicians</field>
+            <field name="model_id" ref="fleet.model_fleet_vehicle_log_services"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_notify_technicians()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="numbercall">-1</field>
+            <field name="nextcall" eval="(datetime.now(pytz.timezone('Africa/Cairo')) + timedelta(days=1)).replace(hour=0, minute=0, second=0).astimezone(pytz.utc).strftime('%Y-%m-%d %H:%M:%S')"/>
+        </record>
+
+        <record id="ir_cron_retry_notifications" model="ir.cron">
+            <field name="name">Retry Failed Maintenance Notifications</field>
+            <field name="model_id" ref="model_car_rental_maintenance_notification"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_retry_failed()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">1</field>
+            <field name="interval_type">hours</field>
+            <field name="numbercall">-1</field>
+        </record>
+    </data>
+</odoo>

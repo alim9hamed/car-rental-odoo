@@ -6,9 +6,7 @@
         <field name="inherit_id" ref="fleet.fleet_vehicle_view_form"/>
         <field name="arch" type="xml">
             <!-- Header -->
-            <xpath expr="//header/button[@name='action_accept_driver_change']" position="attributes">
-                <attribute name="invisible">1</attribute>
-            </xpath>
+            <xpath expr="//header/button[@name='action_accept_driver_change']" position="replace"/>
             <xpath expr="//header/field[@name='state_id']" position="attributes">
                 <attribute name="invisible">1</attribute>
             </xpath>
@@ -38,10 +36,11 @@
                 <attribute name="invisible">1</attribute>
             </xpath>
 
-            <!-- Hide entire Driver group (not in Phase 1 requirements) -->
-            <xpath expr="//group[@col='2']/group[field[@name='driver_id']]" position="attributes">
-                <attribute name="invisible">1</attribute>
+            <xpath expr="//sheet/group[@col='2']" position="before">
+                <field name="active" invisible="1"/>
+                <field name="vehicle_type" invisible="1"/>
             </xpath>
+            <xpath expr="//group[@col='2']/group[field[@name='driver_id']]" position="replace"/>
 
             <!-- Hide fields in Vehicle group not mentioned in BRD/PRD -->
             <xpath expr="//field[@name='category_id']" position="attributes">
@@ -77,6 +76,7 @@
                 <group string="Rental">
                     <group>
                         <field name="rental_ref"/>
+                        <field name="agent_id" groups="car_rental.group_vehicle_manager"/>
                         <field name="is_rental_vehicle"/>
                         <label for="daily_rental_rate" invisible="not is_rental_vehicle"/>
                         <div class="o_row o_hr_narrow_field" invisible="not is_rental_vehicle">
@@ -155,7 +155,7 @@
                             <field name="date"/>
                             <field name="service_type_id"/>
                             <field name="amount"/>
-                            <field name="state"/>
+                            <field name="state" readonly="1"/>
                         </tree>
                     </field>
                 </page>
@@ -185,12 +185,8 @@
             <xpath expr="//field[@name='manager_id']" position="attributes">
                 <attribute name="column_invisible">1</attribute>
             </xpath>
-            <xpath expr="//field[@name='driver_id']" position="attributes">
-                <attribute name="column_invisible">1</attribute>
-            </xpath>
-            <xpath expr="//field[@name='future_driver_id']" position="attributes">
-                <attribute name="column_invisible">1</attribute>
-            </xpath>
+            <xpath expr="//field[@name='driver_id']" position="replace"/>
+            <xpath expr="//field[@name='future_driver_id']" position="replace"/>
             <xpath expr="//field[@name='co2']" position="attributes">
                 <attribute name="column_invisible">1</attribute>
             </xpath>
@@ -253,7 +249,7 @@
     </record>
 
     <record id="action_rental_vehicle" model="ir.actions.act_window">
-        <field name="name">Rental Vehicles</field>
+        <field name="name">Cars</field>
         <field name="res_model">fleet.vehicle</field>
         <field name="view_mode">tree,form,kanban</field>
         <field name="domain">[('is_rental_vehicle', '=', True)]</field>

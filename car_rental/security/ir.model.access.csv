@@ -1,7 +1,26 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_car_rental_document,car.rental.document,model_car_rental_document,,1,1,1,1
-access_car_rental_contract,car.rental.contract,model_car_rental_contract,,1,1,1,1
-access_car_rental_payment_method,car.rental.payment.method,model_car_rental_payment_method,base.group_user,1,1,1,1
-access_car_rental_payment,car.rental.payment,model_car_rental_payment,,1,1,1,1
-access_car_rental_contract_vehicle_line,car.rental.contract.vehicle.line,model_car_rental_contract_vehicle_line,base.group_user,1,1,1,1
-access_car_rental_swap_wizard,car.rental.swap.wizard,model_car_rental_swap_wizard,base.group_user,1,1,1,1
+access_car_rental_tenant_user,res.partner tenant user,base.model_res_partner,group_tenant_user,1,1,1,0
+access_car_rental_tenant_manager,res.partner tenant manager,base.model_res_partner,group_tenant_manager,1,1,1,1
+access_car_rental_document_user,car.rental.document user,model_car_rental_document,group_document_user,1,1,1,0
+access_car_rental_document_manager,car.rental.document manager,model_car_rental_document,group_document_manager,1,1,1,1
+access_car_rental_contract_user,car.rental.contract user,model_car_rental_contract,group_contract_user,1,1,1,0
+access_car_rental_contract_manager,car.rental.contract manager,model_car_rental_contract,group_contract_manager,1,1,1,1
+access_car_rental_payment_method_user,car.rental.payment.method user,model_car_rental_payment_method,group_payment_method_user,1,1,1,0
+access_car_rental_payment_method_manager,car.rental.payment.method manager,model_car_rental_payment_method,group_payment_method_manager,1,1,1,1
+access_car_rental_payment_user,car.rental.payment user,model_car_rental_payment,group_payment_user,1,1,1,0
+access_car_rental_payment_manager,car.rental.payment manager,model_car_rental_payment,group_payment_manager,1,1,1,1
+access_car_rental_contract_vehicle_line_user,car.rental.contract.vehicle.line user,model_car_rental_contract_vehicle_line,group_allocation_user,1,1,1,0
+access_car_rental_contract_vehicle_line_manager,car.rental.contract.vehicle.line manager,model_car_rental_contract_vehicle_line,group_allocation_manager,1,1,1,1
+access_car_rental_fleet_vehicle_user,fleet.vehicle user,model_fleet_vehicle,group_vehicle_user,1,1,1,0
+access_car_rental_fleet_vehicle_manager,fleet.vehicle manager,model_fleet_vehicle,group_vehicle_manager,1,1,1,1
+access_car_rental_maintenance_user,fleet.vehicle.log.services user,model_fleet_vehicle_log_services,group_maintenance_user,1,1,1,0
+access_car_rental_maintenance_manager,fleet.vehicle.log.services manager,model_fleet_vehicle_log_services,group_maintenance_manager,1,1,1,1
+access_car_rental_replacement_wizard_user,car.rental.replacement.wizard user,model_car_rental_replacement_wizard,group_replacement_wizard_user,0,0,0,0
+access_car_rental_replacement_wizard_manager,car.rental.replacement.wizard manager,model_car_rental_replacement_wizard,group_replacement_wizard_manager,1,1,1,1
+access_car_rental_swap_wizard_user,car.rental.swap.wizard user,model_car_rental_swap_wizard,group_swap_wizard_user,1,1,1,0
+access_car_rental_swap_wizard_manager,car.rental.swap.wizard manager,model_car_rental_swap_wizard,group_swap_wizard_manager,1,1,1,1
+access_rental_contract_cancel_wizard_user,rental.contract.cancel.wizard user,model_rental_contract_cancel_wizard,group_cancel_wizard_user,1,1,1,0
+access_rental_contract_cancel_wizard_manager,rental.contract.cancel.wizard manager,model_rental_contract_cancel_wizard,group_cancel_wizard_manager,1,1,1,1
+access_rental_contract_return_wizard_user,rental.contract.return.wizard user,model_rental_contract_return_wizard,group_return_wizard_user,1,1,1,0
+access_rental_contract_return_wizard_manager,rental.contract.return.wizard manager,model_rental_contract_return_wizard,group_return_wizard_manager,1,1,1,1
+access_maintenance_notification_manager,maintenance.notification manager,model_car_rental_maintenance_notification,group_maintenance_manager,1,0,0,0

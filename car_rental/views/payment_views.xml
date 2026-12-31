@@ -11,9 +11,9 @@
                 <field name="customer_id"/>
                 <field name="payment_type"/>
                 <field name="payment_method_id"/>
-                <field name="amount"/>
+                <field name="amount" sum="Total" widget="monetary"/>
                 <field name="currency_id" column_invisible="True"/>
-                <field name="state" widget="badge"
+                <field name="state" widget="badge" readonly="1"
                        decoration-success="state == 'confirmed'"
                        decoration-danger="state == 'cancelled'"
                        decoration-warning="state == 'draft'"/>
@@ -43,6 +43,7 @@
                     <group>
                         <group string="Payment Details">
                             <field name="contract_id" readonly="state != 'draft'"/>
+                            <field name="agent_id" readonly="1"/>
                             <field name="customer_id"/>
                             <field name="payment_date" readonly="state != 'draft'"/>
                             <field name="payment_type" readonly="state != 'draft'"/>
