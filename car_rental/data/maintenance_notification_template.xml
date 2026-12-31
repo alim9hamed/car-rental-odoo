@@ -12,6 +12,7 @@
                     <th>Service Type</th>
                     <th>Date</th>
                     <th>Description</th>
+                    <th>Link</th>
                 </tr>
                 <tr t-foreach="requests" t-as="req">
                     <td><t t-out="req.maintenance_reference"/></td>
@@ -20,6 +21,7 @@
                     <td><t t-out="req.service_type_id.name"/></td>
                     <td><t t-out="req.date"/></td>
                     <td><t t-out="req.description or '-'"/></td>
+                    <td><a t-att-href="req._get_technician_url()">Open Request</a></td>
                 </tr>
             </table>
         </div>

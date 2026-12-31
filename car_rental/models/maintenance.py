@@ -16,6 +16,7 @@ class Maintenace(models.Model):
     next_service_date=fields.Date(string = "next service date")
     attachment_ids=fields.Many2many('ir.attachment', string="Attachments")
     technician_id = fields.Many2one('res.users', string='Technician')
+    technician_notified_at = fields.Datetime(string='Technician Notified On', readonly=True, copy=False)
 
 
     @api.model_create_multi
@@ -48,6 +49,8 @@ class Maintenace(models.Model):
         return records
 
     def write(self, vals):
+        if 'technician_id' in vals:
+            vals = dict(vals, technician_notified_at=False)
         if (
             'vehicle_id' in vals
             and not self.env.user.has_group(
@@ -148,4 +151,29 @@ class Maintenace(models.Model):
         })
 
         return True
-  
+
+
+    @api.model
+    def _cron_notify_technicians(self):
+        new_requests = self.search([
+            ('technician_id', '!=', False),
+            ('technician_notified_at', '=', False),
+            ('state', 'in', ('new', 'running')),
+        ])
+        for technician in new_requests.technician_id:
+            requests = new_requests.filtered(
+                lambda r: r.technician_id == technician)
+            log = self.env['car_rental.maintenance.notification'].create({
+                'technician_id': technician.id,
+                'channel': technician.maintenance_channel or 'email',
+                'request_ids': [(6, 0, requests.ids)],
+            })
+            requests.write({'technician_notified_at': fields.Datetime.now()})
+            log._send()
+            self.env.cr.commit()
+
+
+
+    def _get_technician_url(self):
+        self.ensure_one()
+        return f'{self.get_base_url()}/my/maintenance/{self.id}'
