@@ -268,6 +268,7 @@ class RentalRequest(models.Model):
             contract = (
                 self.env["car_rental.contract"]
                 .sudo()
+                .with_context(keep_contract_draft=True)
                 .create(
                     {
                         "customer_id": request.customer_id.id,
@@ -276,13 +277,14 @@ class RentalRequest(models.Model):
                         "end_date": request.end_date,
                         "notes": request.notes,
                         "remaining_amount": 0.0,
+                        "state": "draft",
                     }
                 )
             )
-        elif contract.state != "confirmed":
-            raise UserError(_("The linked rental contract is not confirmed."))
+        elif contract.state != "draft":
+            raise UserError(_("The linked rental contract is not in draft state."))
 
-        contract.action_confirm()
+        contract._create_allocation_line()
         request.write(
             {
                 "status": "approved",
