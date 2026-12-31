@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <template id="vehicle_details_template" name="Vehicle Details">
+        <t t-call="website.layout">
+
+            <div id="wrap" class="oe_structure">
+
+                <section class="container py-5">
+
+                    <!-- Back Button -->
+                    <div class="mb-4">
+                        <a href="/vehicles"
+                           class="text-decoration-none text-muted">
+                            <i class="fa fa-arrow-left me-2"/>
+                            Back to Vehicles
+                        </a>
+                    </div>
+
+                    <div class="row g-5">
+
+                        <!-- Vehicle Image -->
+                        <div class="col-lg-7">
+
+                      <img
+    t-att-src="'/web/image/fleet.vehicle/%s/image_128' % vehicle.id"
+    class="img-fluid rounded-4 shadow-sm w-100"
+    alt="Vehicle Image"
+    style="max-height: 480px; object-fit: cover;"
+/>
+
+                            <!-- Vehicle Specifications -->
+                        
+<!-- Vehicle Specifications -->
+<div class="mt-5">
+
+    <h3 class="fw-bold mb-4">
+        Vehicle Specifications
+    </h3>
+
+    <div class="row g-4">
+
+        <div class="col-6">
+            <div class="d-flex align-items-center gap-3">
+                <i class="fa fa-car text-primary fa-lg"/>
+                <div>
+                    <small class="text-muted d-block">Color</small>
+                    <strong>
+                        <t t-esc="vehicle.color or 'N/A'"/>
+                    </strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6">
+            <div class="d-flex align-items-center gap-3">
+                <i class="fa fa-users text-primary fa-lg"/>
+                <div>
+                    <small class="text-muted d-block">Seats</small>
+                    <strong>
+                        <t t-esc="vehicle.seats or 'N/A'"/>
+                    </strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6">
+            <div class="d-flex align-items-center gap-3">
+                <i class="fa fa-tint text-primary fa-lg"/>
+                <div>
+                    <small class="text-muted d-block">Fuel Type</small>
+                    <strong>
+                        <t t-esc="vehicle.fuel_type or 'N/A'"/>
+                    </strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6">
+            <div class="d-flex align-items-center gap-3">
+                <i class="fa fa-cogs text-primary fa-lg"/>
+                <div>
+                    <small class="text-muted d-block">Transmission</small>
+                    <strong>
+                        <t t-esc="vehicle.transmission or 'N/A'"/>
+                    </strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6">
+            <div class="d-flex align-items-center gap-3">
+                <i class="fa fa-calendar text-primary fa-lg"/>
+                <div>
+                    <small class="text-muted d-block">Model Year</small>
+                    <strong>
+                        <t t-esc="vehicle.model_year or 'N/A'"/>
+                    </strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6">
+            <div class="d-flex align-items-center gap-3">
+                <i class="fa fa-tachometer text-primary fa-lg"/>
+                <div>
+                    <small class="text-muted d-block">Last Odometer</small>
+                    <strong>
+                        <t t-esc="vehicle.odometer or 0"/> km
+                    </strong>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+                        </div>
+
+                        <!-- Vehicle Information -->
+                        <div class="col-lg-5">
+
+                            <!-- Availability Badge -->
+                            <div class="mb-3">
+                                <span t-if="vehicle.rental_state == 'available'"
+                                      class="badge bg-success px-3 py-2">
+                                    <i class="fa fa-check-circle me-1"/>
+                                    Available
+                                </span>
+
+                                <span t-elif="vehicle.rental_state == 'reserved'"
+                                      class="badge bg-warning text-dark px-3 py-2">
+                                    Reserved
+                                </span>
+
+                                <span t-elif="vehicle.rental_state == 'rented'"
+                                      class="badge bg-danger px-3 py-2">
+                                    Rented
+                                </span>
+
+                                <span t-elif="vehicle.rental_state == 'maintenance'"
+                                      class="badge bg-secondary px-3 py-2">
+                                    Under Maintenance
+                                </span>
+
+                                <span t-elif="vehicle.rental_state == 'out_of_service'"
+                                      class="badge bg-dark px-3 py-2">
+                                    Out of Service
+                                </span>
+                            </div>
+
+                            <!-- Vehicle Name -->
+                            <h1 class="fw-bold mb-2">
+                                <t t-esc="vehicle.name"/>
+                            </h1>
+
+                            <h5 class="text-muted mb-4">
+                                <t t-if="vehicle.model_id.brand_id">
+                                    <t t-esc="vehicle.model_id.brand_id.name"/>
+                                </t>
+                                <t t-if="vehicle.model_id">
+                                    <t t-esc="vehicle.model_id.name"/>
+                                </t>
+                            </h5>
+
+                            <!-- Rental Price -->
+                            <div class="border rounded-4 p-4 mb-4 shadow-sm">
+
+                                <span class="text-muted">
+                                    Daily Rental Price
+                                </span>
+
+                                <h2 class="text-primary fw-bold mb-0 mt-2">
+                                    <span t-field="vehicle.daily_rental_rate"
+                                          t-options="{'widget': 'monetary', 'display_currency': vehicle.currency_id}"/>
+                                    <small class="text-muted fs-6">
+                                        / day
+                                    </small>
+                                </h2>
+
+                            </div>
+
+                            <!-- Additional Information -->
+                            <h5 class="fw-bold mb-3">
+                                Additional Information
+                            </h5>
+
+                            <div class="border rounded-4 p-3">
+
+                                <div class="d-flex justify-content-between py-2">
+                                    <span class="text-muted">Rental Reference</span>
+                                    <strong>
+                                        <t t-esc="vehicle.rental_ref or 'N/A'"/>
+                                    </strong>
+                                </div>
+
+                                <hr class="my-1"/>
+
+                                <div class="d-flex justify-content-between py-2">
+                                    <span class="text-muted">License Plate</span>
+                                    <strong>
+                                        <t t-esc="vehicle.license_plate or 'N/A'"/>
+                                    </strong>
+                                </div>
+
+                            </div>
+
+                            <!-- Rental Request -->
+                            <div class="mt-4">
+
+                                <a
+                                    t-if="vehicle.rental_state == 'available'"
+                                    t-att-href="'/rental-request?vehicle_id=%s' % vehicle.id"
+                                    class="btn btn-primary btn-lg w-100 rounded-3"
+                                >
+                                    <i class="fa fa-calendar-check-o me-2"/>
+                                    Request This Vehicle
+                                </a>
+
+                                <button
+                                    t-else=""
+                                    type="button"
+                                    class="btn btn-secondary btn-lg w-100 rounded-3"
+                                    disabled="disabled"
+                                >
+                                    Currently Unavailable
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </t>
+    </template>
+
+</odoo>

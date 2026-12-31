@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="car_rental_request_view_tree" model="ir.ui.view">
+        <field name="name">car.rental.request.tree</field>
+        <field name="model">car_rental.request</field>
+        <field name="arch" type="xml">
+            <tree string="Rental Requests"
+                  decoration-warning="status == 'pending'"
+                  decoration-success="status == 'approved'"
+                  decoration-danger="status == 'rejected'">
+                <field name="name"/>
+                <field name="customer_id"/>
+                <field name="vehicle_id"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="status" widget="badge"/>
+                <field name="contract_id" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="car_rental_request_view_form" model="ir.ui.view">
+        <field name="name">car.rental.request.form</field>
+        <field name="model">car_rental.request</field>
+        <field name="arch" type="xml">
+            <form string="Rental Request">
+                <header>
+                    <button name="action_approve"
+                            string="Approve"
+                            type="object"
+                            class="btn-primary"
+                            groups="car_rental.group_rental_manager"
+                            invisible="status != 'pending'"/>
+                    <button name="action_open_reject_wizard"
+                            string="Reject"
+                            type="object"
+                            class="btn-secondary"
+                            groups="car_rental.group_rental_manager"
+                            invisible="status != 'pending'"/>
+                    <field name="status"
+                           widget="statusbar"
+                           statusbar_visible="pending,approved,rejected"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Request Information">
+                            <field name="customer_id"/>
+                            <field name="vehicle_id"/>
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                        </group>
+                        <group string="Review">
+                            <field name="contract_id" invisible="status != 'approved'"/>
+                            <field name="approved_by" invisible="status != 'approved'"/>
+                            <field name="approved_at" invisible="status != 'approved'"/>
+                            <field name="approval_email_sent" invisible="status != 'approved'"/>
+                            <field name="rejected_by" invisible="status != 'rejected'"/>
+                            <field name="rejected_at" invisible="status != 'rejected'"/>
+                            <field name="rejection_reason" invisible="status != 'rejected'"/>
+                            <field name="rejection_email_sent" invisible="status != 'rejected'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Notes" name="notes">
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="car_rental_request_view_search" model="ir.ui.view">
+        <field name="name">car.rental.request.search</field>
+        <field name="model">car_rental.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="customer_id"/>
+                <field name="vehicle_id"/>
+                <filter name="pending"
+                        string="Pending"
+                        domain="[('status', '=', 'pending')]"/>
+                <filter name="approved"
+                        string="Approved"
+                        domain="[('status', '=', 'approved')]"/>
+                <filter name="rejected"
+                        string="Rejected"
+                        domain="[('status', '=', 'rejected')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_status"
+                            string="Status"
+                            context="{'group_by': 'status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="car_rental_request_pending_action" model="ir.actions.act_window">
+        <field name="name">Pending Rental Requests</field>
+        <field name="res_model">car_rental.request</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('status', '=', 'pending')]</field>
+        <field name="context">{'search_default_pending': 1}</field>
+    </record>
+
+    <record id="car_rental_request_all_action" model="ir.actions.act_window">
+        <field name="name">All Rental Requests</field>
+        <field name="res_model">car_rental.request</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="car_rental_request_pending_menu"
+              name="Pending Requests"
+              parent="car_rental.car_rental_request_menu"
+              action="car_rental_request_pending_action"
+              sequence="10"
+              groups="car_rental.group_rental_manager"/>
+
+    <menuitem id="car_rental_request_all_menu"
+              name="All Requests"
+              parent="car_rental.car_rental_request_menu"
+              action="car_rental_request_all_action"
+              sequence="20"
+              groups="car_rental.group_rental_manager"/>
+</odoo>

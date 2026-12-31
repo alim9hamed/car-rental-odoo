@@ -23,3 +23,5 @@ access_rental_contract_cancel_wizard_user,rental.contract.cancel.wizard user,mod
 access_rental_contract_cancel_wizard_manager,rental.contract.cancel.wizard manager,model_rental_contract_cancel_wizard,group_cancel_wizard_manager,1,1,1,1
 access_rental_contract_return_wizard_user,rental.contract.return.wizard user,model_rental_contract_return_wizard,group_return_wizard_user,1,1,1,0
 access_rental_contract_return_wizard_manager,rental.contract.return.wizard manager,model_rental_contract_return_wizard,group_return_wizard_manager,1,1,1,1
+access_car_rental_request_manager,car.rental.request manager,model_car_rental_request,group_rental_manager,1,1,1,1
+access_car_rental_request_reject_wizard_manager,car.rental.request.reject.wizard manager,model_car_rental_request_reject_wizard,group_rental_manager,1,1,1,1
