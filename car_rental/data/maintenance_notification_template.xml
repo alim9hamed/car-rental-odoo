@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="maintenance_notification_email">
+        <div>
+            <p>Hello <t t-out="technician.name"/>,</p>
+            <p>You have new maintenance requests:</p>
+            <table border="1" cellpadding="6" style="border-collapse: collapse;">
+                <tr>
+                    <th>Reference</th>
+                    <th>Vehicle</th>
+                    <th>License Plate</th>
+                    <th>Service Type</th>
+                    <th>Date</th>
+                    <th>Description</th>
+                </tr>
+                <tr t-foreach="requests" t-as="req">
+                    <td><t t-out="req.maintenance_reference"/></td>
+                    <td><t t-out="req.vehicle_id.model_id.display_name"/></td>
+                    <td><t t-out="req.vehicle_id.license_plate"/></td>
+                    <td><t t-out="req.service_type_id.name"/></td>
+                    <td><t t-out="req.date"/></td>
+                    <td><t t-out="req.description or '-'"/></td>
+                </tr>
+            </table>
+        </div>
+    </template>
+</odoo>

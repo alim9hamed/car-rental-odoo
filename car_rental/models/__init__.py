@@ -9,3 +9,4 @@ from . import contract_vehicle_line
 from . import availability
 from . import contract_allocation
 from . import fleet_vehicle_history
+from . import maintenance_notification

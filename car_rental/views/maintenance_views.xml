@@ -36,6 +36,7 @@
             </xpath>
             <xpath expr="//field[@name='vehicle_id']" position="after">
                 <field name="agent_id" readonly="1"/>
+                <field name="technician_id"/>
             </xpath>
 
             <!-- Add next service date after maintenance date -->

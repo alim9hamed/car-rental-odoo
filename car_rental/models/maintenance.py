@@ -15,6 +15,7 @@ class Maintenace(models.Model):
     )
     next_service_date=fields.Date(string = "next service date")
     attachment_ids=fields.Many2many('ir.attachment', string="Attachments")
+    technician_id = fields.Many2one('res.users', string='Technician')
 
 
     @api.model_create_multi

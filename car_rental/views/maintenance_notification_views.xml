@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="maintenance_notification_view_tree" model="ir.ui.view">
+        <field name="name">car_rental.maintenance.notification.tree</field>
+        <field name="model">car_rental.maintenance.notification</field>
+        <field name="arch" type="xml">
+            <tree create="0" decoration-danger="state == 'failed'">
+                <field name="create_date"/>
+                <field name="technician_id"/>
+                <field name="channel"/>
+                <field name="attempts"/>
+                <field name="sent_at"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'sent'"
+                       decoration-danger="state == 'failed'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="maintenance_notification_view_form" model="ir.ui.view">
+        <field name="name">car_rental.maintenance.notification.form</field>
+        <field name="model">car_rental.maintenance.notification</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <header>
+                    <button name="action_retry" string="Retry" type="object" class="btn-primary" invisible="state == 'sent'"/>
+                                                
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="technician_id"/>
+                            <field name="channel"/>
+                        </group>
+                        <group>
+                            <field name="attempts"/>
+                            <field name="sent_at"/>
+                        </group>
+                    </group>
+                    <field name="error" invisible="not error"/>
+                    <field name="request_ids">
+                        <tree>
+                            <field name="maintenance_reference"/>
+                            <field name="vehicle_id"/>
+                            <field name="service_type_id"/>
+                            <field name="description"/>
+                        </tree>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="maintenance_notification_action" model="ir.actions.act_window">
+        <field name="name">Maintenance Notifications</field>
+        <field name="res_model">car_rental.maintenance.notification</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="maintenance_notification_menu"
+              name="Maintenance Notifications"
+              parent="car_rental_configration"
+              action="maintenance_notification_action"
+              groups="car_rental.group_maintenance_manager"
+              sequence="20"/>
+</odoo>
