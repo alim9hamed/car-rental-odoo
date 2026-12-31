@@ -20,11 +20,30 @@ class RentalRequest(models.Model):
         required=True,
         tracking=True,
     )
+    _PROTECTED_BOOKING_FIELDS = {
+        "customer_id",
+        "vehicle_id",
+        "start_date",
+        "end_date",
+        "notes",
+    }
+    _WORKFLOW_FIELDS = {
+        "status",
+        "contract_id",
+        "approved_by",
+        "approved_at",
+        "rejected_by",
+        "rejected_at",
+        "rejection_reason",
+        "approval_email_sent",
+        "rejection_email_sent",
+    }
+
     vehicle_id = fields.Many2one(
         "fleet.vehicle",
         string="Requested Vehicle",
         required=True,
-        domain=[("is_rental_vehicle", "=", True)],
+        domain=[("is_rental_vehicle", "=", True), ("out_of_service", "=", False)],
         tracking=True,
     )
     start_date = fields.Date(string="Rental Start", required=True, tracking=True)
@@ -97,11 +116,36 @@ class RentalRequest(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
+            if vals.get("status", "pending") != "pending":
+                raise UserError(_("New rental requests must start in pending status."))
+            if vals.get("contract_id"):
+                raise UserError(_("New rental requests cannot be linked to a contract."))
             if vals.get("name", "New") == "New":
                 vals["name"] = (
                     self.env["ir.sequence"].next_by_code("car.rental.request") or "New"
                 )
         return super().create(vals_list)
+
+    def write(self, vals):
+        if not self.env.context.get("rental_request_workflow"):
+            if self._WORKFLOW_FIELDS & set(vals):
+                raise UserError(
+                    _(
+                        "Request status and review fields can only be updated via Approve or Reject actions."
+                    )
+                )
+            if self._PROTECTED_BOOKING_FIELDS & set(vals) and any(
+                request.status != "pending" for request in self
+            ):
+                raise UserError(
+                    _("Only pending rental requests can be modified.")
+                )
+        return super().write(vals)
+
+    def unlink(self):
+        if any(request.status == "approved" for request in self):
+            raise UserError(_("Approved rental requests cannot be deleted."))
+        return super().unlink()
 
     @api.constrains("start_date", "end_date")
     def _check_dates(self):
@@ -177,7 +221,7 @@ class RentalRequest(models.Model):
             )
             return False
 
-        self.write({sent_field: True})
+        self.with_context(rental_request_workflow=True).write({sent_field: True})
         self.message_post(
             body=_(
                 "%(label)s email queued for %(email)s.",
@@ -209,9 +253,7 @@ class RentalRequest(models.Model):
             "SELECT id FROM car_rental_request WHERE id = %s FOR UPDATE",
             (self.id,),
         )
-        self.invalidate_recordset(
-            ["status", "contract_id", "rejection_reason", "rejection_email_sent"]
-        )
+        self.invalidate_recordset()
         request = self.browse(self.id)
 
         if request.status != "pending":
@@ -223,7 +265,7 @@ class RentalRequest(models.Model):
         if not clean_reason:
             raise UserError(_("Please provide a rejection reason."))
 
-        request.write(
+        request.with_context(rental_request_workflow=True).write(
             {
                 "status": "rejected",
                 "rejection_reason": clean_reason,
@@ -245,7 +287,7 @@ class RentalRequest(models.Model):
             "SELECT id FROM car_rental_request WHERE id = %s FOR UPDATE",
             (self.id,),
         )
-        self.invalidate_recordset(["status", "contract_id", "approval_email_sent"])
+        self.invalidate_recordset()
         request = self.browse(self.id)
 
         if request.status == "approved":
@@ -254,6 +296,10 @@ class RentalRequest(models.Model):
             raise UserError(_("This approved request has no rental contract."))
         if request.status != "pending":
             raise UserError(_("Only pending requests can be approved."))
+        if request.start_date < fields.Date.context_today(request):
+            raise UserError(
+                _("Cannot approve a rental request whose start date is in the past.")
+            )
 
         service = self.env["car_rental.availability"]
         service._lock_vehicles(request.vehicle_id)
@@ -265,6 +311,8 @@ class RentalRequest(models.Model):
 
         contract = request.contract_id.sudo()
         if not contract:
+            rental_days = (request.end_date - request.start_date).days
+            estimated_amount = request.vehicle_id.daily_rental_rate * rental_days
             contract = (
                 self.env["car_rental.contract"]
                 .sudo()
@@ -276,7 +324,7 @@ class RentalRequest(models.Model):
                         "start_date": request.start_date,
                         "end_date": request.end_date,
                         "notes": request.notes,
-                        "remaining_amount": 0.0,
+                        "remaining_amount": estimated_amount,
                         "state": "draft",
                     }
                 )
@@ -285,7 +333,7 @@ class RentalRequest(models.Model):
             raise UserError(_("The linked rental contract is not in draft state."))
 
         contract._create_allocation_line()
-        request.write(
+        request.with_context(rental_request_workflow=True).write(
             {
                 "status": "approved",
                 "contract_id": contract.id,
