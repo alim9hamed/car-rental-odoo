@@ -35,12 +35,16 @@
                 <field name="maintenance_reference" readonly="1"/>
             </xpath>
             <xpath expr="//field[@name='vehicle_id']" position="after">
-                <field name="agent_id" readonly="1"/>
+                <field name="agent_id"/>
+                <field name="technician_id"/>
             </xpath>
 
-            <!-- Add next service date after maintenance date -->
+            <!-- Add next service date and completion/payment info after maintenance date -->
             <xpath expr="//field[@name='date']" position="after">
                 <field name="next_service_date"/>
+                <field name="completion_date"/>
+                <field name="payment_method_id" domain="[('active', '=', True)]"/>
+                <field name="payment_state"/>
             </xpath>
 
             <!-- Add maintenance attachments before Notes -->
@@ -78,6 +82,7 @@
             <xpath expr="//field[@name='vehicle_id']" position="after">
                 <field name="maintenance_reference"/>
                 <field name="agent_id" readonly="1"/>
+                <field name="technician_id"/>
             </xpath>
 
             <!-- Add next service date -->

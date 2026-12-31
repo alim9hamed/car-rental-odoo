@@ -7,13 +7,31 @@ class Maintenace(models.Model):
     maintenance_reference=fields.Char(string="maintenance reference",readonly=True)
     agent_id = fields.Many2one(
         'res.users',
-        string='Rental Agent',
+        string='Manager',
         related='vehicle_id.agent_id',
         store=True,
-        readonly=True,
+        index=True,
+    )
+    technician_id = fields.Many2one(
+        'res.users',
+        string='Technician',
         index=True,
     )
     next_service_date=fields.Date(string = "next service date")
+    completion_date = fields.Date(string="Completion Date")
+    payment_method_id = fields.Many2one(
+        'car_rental.payment.method',
+        string='Payment Method',
+    )
+    payment_state = fields.Selection(
+        [
+            ('pending', 'Pending'),
+            ('paid', 'Paid'),
+            ('cancelled', 'Cancelled'),
+        ],
+        string='Payment Status',
+        default='pending',
+    )
     attachment_ids=fields.Many2many('ir.attachment', string="Attachments")
 
 
@@ -23,10 +41,10 @@ class Maintenace(models.Model):
             'car_rental.group_maintenance_manager'
         )
         for vals in vals_list:
+            vehicle = self.env['fleet.vehicle'].browse(
+                vals.get('vehicle_id')
+            ).exists()
             if not is_manager:
-                vehicle = self.env['fleet.vehicle'].browse(
-                    vals.get('vehicle_id')
-                ).exists()
                 if (
                     vehicle
                     and vehicle.is_rental_vehicle
@@ -35,6 +53,15 @@ class Maintenace(models.Model):
                     raise AccessError(
                         'You can only create maintenance for your own rental vehicles.'
                     )
+            if vals.get('state') == 'done' and not vals.get('completion_date'):
+                vals['completion_date'] = fields.Date.context_today(self)
+            if not vals.get('payment_state'):
+                if vals.get('state') == 'cancelled':
+                    vals['payment_state'] = 'cancelled'
+                elif vals.get('state') == 'done':
+                    vals['payment_state'] = 'paid'
+                else:
+                    vals['payment_state'] = 'pending'
             if vals.get('maintenance_reference', 'New') == 'New':
                 vals['maintenance_reference'] = (
                     self.env['ir.sequence'].next_by_code(
@@ -64,9 +91,14 @@ class Maintenace(models.Model):
                 raise AccessError(
                     'You can only assign maintenance to your own rental vehicles.'
                 )
+        write_vals = dict(vals)
+        if write_vals.get('state') == 'done' and 'completion_date' not in write_vals:
+            write_vals['completion_date'] = fields.Date.context_today(self)
+        if write_vals.get('state') == 'cancelled' and 'payment_state' not in write_vals:
+            write_vals['payment_state'] = 'cancelled'
         vehicles = self.mapped('vehicle_id')
-        result = super().write(vals)
-        if {'vehicle_id', 'state'} & set(vals):
+        result = super().write(write_vals)
+        if {'vehicle_id', 'state'} & set(write_vals):
             (vehicles | self.mapped('vehicle_id'))._update_rental_state()
         return result
 

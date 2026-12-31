@@ -12,7 +12,7 @@ class ResPartner(models.Model):
     )
     agent_id = fields.Many2one(
         'res.users',
-        string='Rental Agent',
+        string='Manager',
         index=True,
     )
 

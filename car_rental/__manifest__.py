@@ -35,7 +35,7 @@
     'version': '17.0.1.0.0',
 
     # any module necessary for this one to work correctly
-    'depends': ['base','contacts','fleet','mail'],
+    'depends': ['base', 'contacts', 'fleet', 'mail', 'portal'],
 
     # always loaded
     'data': [
@@ -60,6 +60,11 @@
         "wizard/replacement_wizard.xml",
         "views/menu.xml",
         "views/customer_document_views.xml",
+        "views/portal_templates.xml",
+        "views/maintenance_portal_templates.xml",
+        "views/contract_portal_templates.xml",
+        "views/payment_portal_templates.xml",
+        "views/management_portal_templates.xml",
         "reports/vehicle_reports_template.xml",
         "reports/contract_reports_template.xml",
         "reports/customer_reports_template.xml",

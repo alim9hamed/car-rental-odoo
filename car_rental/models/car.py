@@ -10,7 +10,7 @@ class Car(models.Model):
     rental_ref = fields.Char(string='Reference', readonly=True, copy=False)
     agent_id = fields.Many2one(
         'res.users',
-        string='Rental Agent',
+        string='Manager',
         index=True,
     )
     is_rental_vehicle = fields.Boolean(string='Rental Vehicle')

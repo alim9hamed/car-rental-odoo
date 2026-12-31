@@ -1,0 +1,360 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Management Dashboard: Currently Active Tenants & Their Leases (Story 5) -->
+    <template id="portal_management_tenants" name="Management Portal - Active Tenants">
+        <t t-call="portal.portal_layout">
+            <t t-call="car_rental.portal_car_rental_styles"/>
+            <div class="container cr-portal mt-3 mb-5">
+                <nav aria-label="breadcrumb" class="mb-3">
+                    <ol class="breadcrumb small mb-0">
+                        <li class="breadcrumb-item"><a href="/my/home" class="cr-link">My Account</a></li>
+                        <li class="breadcrumb-item"><a href="/my/management" class="cr-link">Management Dashboard</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Active Tenants</li>
+                    </ol>
+                </nav>
+
+                <div class="mb-3">
+                    <h2 class="cr-title mb-1">Currently Active Tenants</h2>
+                    <p class="cr-subtitle mb-0">
+                        Showing <strong><t t-esc="total_active_tenants"/></strong> active tenant(s) with ongoing or confirmed rental contracts.
+                    </p>
+                </div>
+
+                <t t-call="car_rental.portal_management_nav">
+                    <t t-set="active_tab" t-value="'tenants'"/>
+                </t>
+
+                <!-- Search -->
+                <div class="cr-card p-3 mb-4">
+                    <form method="get" action="/my/management/tenants" class="d-flex gap-2 justify-content-end">
+                        <input type="text" name="search" class="form-control form-control-sm" style="max-width: 300px;"
+                               placeholder="Search tenant name, email, phone..." t-att-value="search"/>
+                        <button type="submit" class="btn btn-sm cr-btn-primary">Search</button>
+                    </form>
+                </div>
+
+                <t t-if="tenant_rows">
+                    <div class="row g-3">
+                        <t t-foreach="tenant_rows" t-as="row">
+                            <t t-set="tenant" t-value="row['tenant']"/>
+                            <div class="col-12">
+                                <div class="cr-card">
+                                    <div class="cr-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                        <div>
+                                            <div class="fw-bold" style="color: #1E3A5F; font-size: 1rem;"><t t-esc="tenant.name"/></div>
+                                            <div class="small fw-normal" style="color: #64748B;">
+                                                <t t-if="tenant.email">
+                                                    <span class="me-3">Email: <t t-esc="tenant.email"/></span>
+                                                </t>
+                                                <t t-if="tenant.phone or tenant.mobile">
+                                                    <span class="me-3">Phone: <t t-esc="tenant.phone or tenant.mobile"/></span>
+                                                </t>
+                                                <t t-if="tenant.city or tenant.street">
+                                                    <span>Location: <t t-esc="', '.join(filter(None, [tenant.street, tenant.city]))"/></span>
+                                                </t>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex gap-2">
+                                            <span class="badge cr-badge-primary" t-if="row['ongoing_count']">
+                                                <t t-esc="row['ongoing_count']"/> Ongoing
+                                            </span>
+                                            <span class="badge cr-badge-soft" t-if="row['confirmed_count']">
+                                                <t t-esc="row['confirmed_count']"/> Confirmed
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table class="table table-hover cr-table mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th>Lease / Contract</th>
+                                                    <th>Vehicle</th>
+                                                    <th>Plate</th>
+                                                    <th>Start Date</th>
+                                                    <th>End Date</th>
+                                                    <th>Period</th>
+                                                    <th>Lease Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-foreach="row['contracts']" t-as="c">
+                                                    <tr>
+                                                        <td>
+                                                            <a t-att-href="'/my/management/contracts/%d' % c.id" class="cr-link">
+                                                                <t t-esc="c.name"/>
+                                                            </a>
+                                                        </td>
+                                                        <td><t t-esc="c.car_id.name or '—'"/></td>
+                                                        <td><t t-esc="c.car_id.license_plate or '—'"/></td>
+                                                        <td style="white-space: nowrap;"><t t-esc="c.start_date or '—'"/></td>
+                                                        <td style="white-space: nowrap;"><t t-esc="c.end_date or '—'"/></td>
+                                                        <td><t t-esc="c.period"/> days</td>
+                                                        <td>
+                                                            <span t-attf-class="badge #{c.state == 'ongoing' and 'cr-badge-primary' or 'cr-badge-soft'}">
+                                                                <t t-esc="state_labels.get(c.state, c.state)"/>
+                                                            </span>
+                                                        </td>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                    <div t-if="pager" class="d-flex justify-content-center mt-4">
+                        <t t-call="portal.pager"/>
+                    </div>
+                </t>
+                <t t-else="">
+                    <div class="cr-card p-4 text-center cr-subtitle">
+                        No currently active tenants found.
+                    </div>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <!-- Management Dashboard: Maintenance Requests Monitoring (Story 6) -->
+    <template id="portal_management_maintenance" name="Management Portal - Maintenance Monitoring">
+        <t t-call="portal.portal_layout">
+            <t t-call="car_rental.portal_car_rental_styles"/>
+            <div class="container cr-portal mt-3 mb-5">
+                <nav aria-label="breadcrumb" class="mb-3">
+                    <ol class="breadcrumb small mb-0">
+                        <li class="breadcrumb-item"><a href="/my/home" class="cr-link">My Account</a></li>
+                        <li class="breadcrumb-item"><a href="/my/management" class="cr-link">Management Dashboard</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Maintenance Requests</li>
+                    </ol>
+                </nav>
+
+                <div class="mb-3">
+                    <h2 class="cr-title mb-1">Maintenance Requests Monitoring</h2>
+                    <p class="cr-subtitle mb-0">
+                        Track all vehicle maintenance operations, request status, creation/completion dates, and technician updates.
+                    </p>
+                </div>
+
+                <t t-call="car_rental.portal_management_nav">
+                    <t t-set="active_tab" t-value="'maintenance'"/>
+                </t>
+
+                <!-- Filters & Search -->
+                <div class="cr-card p-3 mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Maintenance Status Filter">
+                            <a t-attf-href="/my/management/maintenance?state=all&amp;search=#{search}"
+                               t-attf-class="btn #{state_filter == 'all' and 'cr-btn-primary' or 'cr-btn-outline'}">
+                                All (<t t-esc="sum(status_counts.values())"/>)
+                            </a>
+                            <a t-attf-href="/my/management/maintenance?state=new&amp;search=#{search}"
+                               t-attf-class="btn #{state_filter == 'new' and 'cr-btn-primary' or 'cr-btn-outline'}">
+                                New (<t t-esc="status_counts.get('new', 0)"/>)
+                            </a>
+                            <a t-attf-href="/my/management/maintenance?state=running&amp;search=#{search}"
+                               t-attf-class="btn #{state_filter == 'running' and 'cr-btn-primary' or 'cr-btn-outline'}">
+                                Running (<t t-esc="status_counts.get('running', 0)"/>)
+                            </a>
+                            <a t-attf-href="/my/management/maintenance?state=done&amp;search=#{search}"
+                               t-attf-class="btn #{state_filter == 'done' and 'cr-btn-primary' or 'cr-btn-outline'}">
+                                Done (<t t-esc="status_counts.get('done', 0)"/>)
+                            </a>
+                            <a t-attf-href="/my/management/maintenance?state=cancelled&amp;search=#{search}"
+                               t-attf-class="btn #{state_filter == 'cancelled' and 'cr-btn-primary' or 'cr-btn-outline'}">
+                                Cancelled (<t t-esc="status_counts.get('cancelled', 0)"/>)
+                            </a>
+                        </div>
+                        <form method="get" action="/my/management/maintenance" class="d-flex gap-2">
+                            <input type="hidden" name="state" t-att-value="state_filter"/>
+                            <input type="text" name="search" class="form-control form-control-sm" style="min-width: 220px;"
+                                   placeholder="Search ref, car, technician..." t-att-value="search"/>
+                            <button type="submit" class="btn btn-sm cr-btn-primary">Search</button>
+                        </form>
+                    </div>
+                </div>
+
+                <t t-if="maintenance_requests">
+                    <div class="cr-card">
+                        <div class="table-responsive">
+                            <table class="table table-hover cr-table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Reference</th>
+                                        <th>Vehicle</th>
+                                        <th>Service &amp; Description</th>
+                                        <th>Manager</th>
+                                        <th>Technician</th>
+                                        <th>Creation Date</th>
+                                        <th>Completion Date</th>
+                                        <th class="text-end">Cost</th>
+                                        <th>Status</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="maintenance_requests" t-as="req">
+                                        <t t-set="mcurr" t-value="req.currency_id or default_currency"/>
+                                        <tr>
+                                            <td>
+                                                <a t-att-href="'/my/management/maintenance/%d' % req.id" class="cr-link">
+                                                    <t t-esc="req.maintenance_reference or ('MR-%d' % req.id)"/>
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <div><t t-esc="req.vehicle_id.name or '—'"/></div>
+                                                <div class="small" style="color: #64748B;" t-if="req.vehicle_id.license_plate">
+                                                    <t t-esc="req.vehicle_id.license_plate"/>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="fw-semibold"><t t-esc="req.service_type_id.name or '—'"/></div>
+                                                <div class="small" style="color: #64748B;" t-if="req.description">
+                                                    <t t-esc="req.description"/>
+                                                </div>
+                                            </td>
+                                            <td><t t-esc="req.agent_id.name or '—'"/></td>
+                                            <td><t t-esc="req.technician_id.name or 'Unassigned'"/></td>
+                                            <td style="white-space: nowrap;">
+                                                <t t-esc="req.create_date.strftime('%Y-%m-%d') if req.create_date else '—'"/>
+                                            </td>
+                                            <td style="white-space: nowrap;">
+                                                <t t-esc="req.completion_date or '—'"/>
+                                            </td>
+                                            <td class="text-end" style="white-space: nowrap;">
+                                                <t t-out="req.amount or 0.0" t-options='{"widget": "monetary", "display_currency": mcurr}'/>
+                                            </td>
+                                            <td>
+                                                <span t-attf-class="badge #{req.state == 'done' and 'cr-badge-primary' or (req.state == 'cancelled' and 'cr-badge-muted' or 'cr-badge-soft')}">
+                                                    <t t-esc="state_labels.get(req.state, req.state)"/>
+                                                </span>
+                                            </td>
+                                            <td class="text-end">
+                                                <a t-att-href="'/my/management/maintenance/%d' % req.id" class="btn btn-sm cr-btn-outline">
+                                                    Details
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div t-if="pager" class="d-flex justify-content-center mt-4">
+                        <t t-call="portal.pager"/>
+                    </div>
+                </t>
+                <t t-else="">
+                    <div class="cr-card p-4 text-center cr-subtitle">
+                        No maintenance requests matched your filter criteria.
+                    </div>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <!-- Management Dashboard: Maintenance Request Detail (Story 6) -->
+    <template id="portal_management_maintenance_detail" name="Management Portal - Maintenance Detail">
+        <t t-call="portal.portal_layout">
+            <t t-call="car_rental.portal_car_rental_styles"/>
+            <div class="container cr-portal mt-3 mb-5">
+                <nav aria-label="breadcrumb" class="mb-3">
+                    <ol class="breadcrumb small mb-0">
+                        <li class="breadcrumb-item"><a href="/my/home" class="cr-link">My Account</a></li>
+                        <li class="breadcrumb-item"><a href="/my/management" class="cr-link">Management Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="/my/management/maintenance" class="cr-link">Maintenance Requests</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">
+                            <t t-esc="req.maintenance_reference or ('MR-%d' % req.id)"/>
+                        </li>
+                    </ol>
+                </nav>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+                    <div>
+                        <h2 class="cr-title mb-1">
+                            Maintenance <t t-esc="req.maintenance_reference or ('MR-%d' % req.id)"/>
+                            <span t-attf-class="badge ms-2 #{req.state == 'done' and 'cr-badge-primary' or (req.state == 'cancelled' and 'cr-badge-muted' or 'cr-badge-soft')}">
+                                <t t-esc="state_labels.get(req.state, req.state)"/>
+                            </span>
+                        </h2>
+                        <p class="cr-subtitle mb-0">
+                            Manager: <strong><t t-esc="req.agent_id.name or '—'"/></strong>
+                            · Assigned Technician: <strong><t t-esc="req.technician_id.name or 'Unassigned'"/></strong>
+                        </p>
+                    </div>
+                    <a href="/my/management/maintenance" class="btn btn-sm cr-btn-outline">Back to Maintenance</a>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="cr-card h-100">
+                            <div class="cr-card-header">Vehicle &amp; Maintenance Details</div>
+                            <div class="p-3 small">
+                                <p class="mb-1"><strong>Vehicle:</strong> <t t-esc="req.vehicle_id.name or '—'"/></p>
+                                <p class="mb-1"><strong>Rental Ref:</strong> <t t-esc="req.vehicle_id.rental_ref or '—'"/></p>
+                                <p class="mb-1"><strong>License Plate:</strong> <t t-esc="req.vehicle_id.license_plate or '—'"/></p>
+                                <p class="mb-3"><strong>Vehicle Status:</strong> <t t-esc="req.vehicle_id.rental_state or '—'"/></p>
+                                <hr/>
+                                <p class="mb-1"><strong>Service Type:</strong> <t t-esc="req.service_type_id.name or '—'"/></p>
+                                <p class="mb-1"><strong>Description:</strong> <t t-esc="req.description or '—'"/></p>
+                                <p class="mb-1">
+                                    <strong>Creation Date:</strong>
+                                    <t t-esc="req.create_date.strftime('%Y-%m-%d %H:%M') if req.create_date else '—'"/>
+                                </p>
+                                <p class="mb-1"><strong>Service Date:</strong> <t t-esc="req.date or '—'"/></p>
+                                <p class="mb-1"><strong>Completion Date:</strong> <t t-esc="req.completion_date or '—'"/></p>
+                                <p class="mb-1"><strong>Next Service Date:</strong> <t t-esc="req.next_service_date or '—'"/></p>
+                                <p class="mb-0">
+                                    <strong>Odometer:</strong>
+                                    <t t-esc="req.odometer or 0"/> <t t-esc="req.odometer_unit or 'km'"/>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="cr-card mb-4">
+                            <div class="cr-card-header">Technician Notes &amp; Payment Info</div>
+                            <div class="p-3 small">
+                                <p class="mb-2">
+                                    <strong>Technician Notes:</strong><br/>
+                                    <span style="color: #64748B;"><t t-esc="req.notes or 'No notes recorded yet.'"/></span>
+                                </p>
+                                <hr/>
+                                <p class="mb-1">
+                                    <strong>Cost / Payment Amount:</strong>
+                                    <t t-out="req.amount or 0.0" t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </p>
+                                <p class="mb-1"><strong>Payment Method:</strong> <t t-esc="req.payment_method_id.name or 'N/A'"/></p>
+                                <p class="mb-1">
+                                    <strong>Payment Status:</strong>
+                                    <span t-attf-class="badge #{req.payment_state == 'paid' and 'cr-badge-primary' or (req.payment_state == 'cancelled' and 'cr-badge-muted' or 'cr-badge-soft')}">
+                                        <t t-esc="payment_state_labels.get(req.payment_state, req.payment_state or 'Pending')"/>
+                                    </span>
+                                </p>
+                                <p class="mb-0" t-if="req.vendor_id">
+                                    <strong>Vendor:</strong> <t t-esc="req.vendor_id.name"/>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="cr-card" t-if="messages">
+                            <div class="cr-card-header">Technician &amp; System Updates</div>
+                            <div class="p-3">
+                                <t t-foreach="messages" t-as="msg">
+                                    <div class="border-bottom pb-2 mb-2">
+                                        <div class="small" style="color: #64748B;">
+                                            <strong style="color: #1E3A5F;"><t t-esc="msg.author_id.name or 'System'"/></strong>
+                                            · <t t-esc="msg.date.strftime('%Y-%m-%d %H:%M') if msg.date else ''"/>
+                                        </div>
+                                        <div class="small" t-out="msg.body"/>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>
