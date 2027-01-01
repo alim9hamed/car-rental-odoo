@@ -51,7 +51,6 @@ class RentalContractsReport(models.AbstractModel):
         can_view_finance = _user_can_view_finance(self.env)
         default_currency = self.env.company.currency_id
         Payment = self.env['car_rental.payment']
-        Settlement = self.env['car_rental.deposit.settlement']
         has_final = 'final_amount' in Contract._fields
         has_paid = 'paid_amount' in Contract._fields
 
@@ -73,22 +72,7 @@ class RentalContractsReport(models.AbstractModel):
                         ('state', '=', 'confirmed'),
                         ('payment_type', '!=', 'deposit'),
                     ]).mapped('amount'))
-                approved_settlements = Settlement.search([
-                    ('contract_id', '=', contract.id),
-                    ('bucket', '=', 'deposit'),
-                    ('state', '=', 'approved'),
-                ])
-                applied_rental = sum(approved_settlements.filtered(
-                    lambda s: s.transaction_type == 'apply' and s.deduction_id.deduction_type == 'rental_balance'
-                ).mapped('amount'))
-                reversed_rental = sum(approved_settlements.filtered(
-                    lambda s: (
-                        s.transaction_type == 'reversal'
-                        and s.reversal_of_id.transaction_type == 'apply'
-                        and s.reversal_of_id.deduction_id.deduction_type == 'rental_balance'
-                    )
-                ).mapped('amount'))
-                remaining_amount = final_amount - paid_amount - (applied_rental - reversed_rental)
+                remaining_amount = final_amount - paid_amount
             rows.append({
                 'contract': contract,
                 'currency': contract.currency_id or default_currency,
@@ -242,7 +226,6 @@ class OutstandingBalancesReport(models.AbstractModel):
         data = data or {}
         Contract = self.env['car_rental.contract']
         Payment = self.env['car_rental.payment']
-        Settlement = self.env['car_rental.deposit.settlement']
 
         date_from = fields.Date.to_date(data['date_from']) if data.get('date_from') else False
         date_to = fields.Date.to_date(data['date_to']) if data.get('date_to') else False
@@ -280,7 +263,6 @@ class OutstandingBalancesReport(models.AbstractModel):
         rows = []
         total_final = 0.0
         total_paid = 0.0
-        total_deposit_held = 0.0
         total_remaining = 0.0
 
         for contract in contracts:
@@ -298,34 +280,7 @@ class OutstandingBalancesReport(models.AbstractModel):
                 if has_paid
                 else sum(confirmed_payments.filtered(lambda p: p.payment_type != 'deposit').mapped('amount'))
             )
-
-            deposit_received = sum(
-                confirmed_payments.filtered(lambda p: p.payment_type == 'deposit').mapped('amount')
-            )
-            approved_settlements = Settlement.search([
-                ('contract_id', '=', contract.id),
-                ('bucket', '=', 'deposit'),
-                ('state', '=', 'approved'),
-            ])
-            deposit_spent = sum(
-                approved_settlements.filtered(lambda m: m.transaction_type in ('apply', 'refund')).mapped('amount')
-            )
-            deposit_restored = sum(
-                approved_settlements.filtered(lambda m: m.transaction_type == 'reversal').mapped('amount')
-            )
-            deposit_held = deposit_received - deposit_spent + deposit_restored
-
-            applied_rental = sum(approved_settlements.filtered(
-                lambda s: s.transaction_type == 'apply' and s.deduction_id.deduction_type == 'rental_balance'
-            ).mapped('amount'))
-            reversed_rental = sum(approved_settlements.filtered(
-                lambda s: (
-                    s.transaction_type == 'reversal'
-                    and s.reversal_of_id.transaction_type == 'apply'
-                    and s.reversal_of_id.deduction_id.deduction_type == 'rental_balance'
-                )
-            ).mapped('amount'))
-            remaining_amount = final_amount - paid_amount - (applied_rental - reversed_rental)
+            remaining_amount = final_amount - paid_amount
 
             if only_outstanding and remaining_amount <= 0:
                 continue
@@ -333,7 +288,6 @@ class OutstandingBalancesReport(models.AbstractModel):
             included_contracts |= contract
             total_final += final_amount
             total_paid += paid_amount
-            total_deposit_held += deposit_held
             total_remaining += remaining_amount
 
             rows.append({
@@ -342,7 +296,6 @@ class OutstandingBalancesReport(models.AbstractModel):
                 'state_label': state_selection.get(contract.state, contract.state or '-'),
                 'final_amount': final_amount,
                 'paid_amount': paid_amount,
-                'deposit_held': deposit_held,
                 'remaining_amount': remaining_amount,
             })
 
@@ -359,7 +312,6 @@ class OutstandingBalancesReport(models.AbstractModel):
             'totals': {
                 'final_amount': total_final,
                 'paid_amount': total_paid,
-                'deposit_held': total_deposit_held,
                 'remaining_amount': total_remaining,
             },
         }

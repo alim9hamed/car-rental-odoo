@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Management Dashboard: Active Rental Contracts List -->
+    <template id="portal_management_contracts" name="Management Portal - Active Rental Contracts">
+        <t t-call="portal.portal_layout">
+            <t t-call="car_rental.portal_car_rental_styles"/>
+            <div class="container cr-portal mt-3 mb-5">
+                <nav aria-label="breadcrumb" class="mb-3">
+                    <ol class="breadcrumb small mb-0">
+                        <li class="breadcrumb-item"><a href="/my/home" class="cr-link">My Account</a></li>
+                        <li class="breadcrumb-item"><a href="/my/management" class="cr-link">Management Dashboard</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Rental Contracts</li>
+                    </ol>
+                </nav>
+
+                <div class="mb-3">
+                    <h2 class="cr-title mb-1">Rental Contracts</h2>
+                    <p class="cr-subtitle mb-0">
+                        Monitor active rental contracts, allocated vehicles, customers, dates, and financial status.
+                    </p>
+                </div>
+
+                <t t-call="car_rental.portal_management_nav">
+                    <t t-set="active_tab" t-value="'contracts'"/>
+                </t>
+
+                <!-- Filters & Search -->
+                <div class="cr-card p-3 mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Contract Status Filter">
+                            <a t-attf-href="/my/management/contracts?state=active&amp;search=#{search}"
+                               t-attf-class="btn #{state_filter == 'active' and 'cr-btn-primary' or 'cr-btn-outline'}">All Active</a>
+                            <a t-attf-href="/my/management/contracts?state=ongoing&amp;search=#{search}"
+                               t-attf-class="btn #{state_filter == 'ongoing' and 'cr-btn-primary' or 'cr-btn-outline'}">Ongoing</a>
+                            <a t-attf-href="/my/management/contracts?state=confirmed&amp;search=#{search}"
+                               t-attf-class="btn #{state_filter == 'confirmed' and 'cr-btn-primary' or 'cr-btn-outline'}">Confirmed</a>
+                            <a t-attf-href="/my/management/contracts?state=all&amp;search=#{search}"
+                               t-attf-class="btn #{state_filter == 'all' and 'cr-btn-primary' or 'cr-btn-outline'}">All Contracts</a>
+                        </div>
+                        <form method="get" action="/my/management/contracts" class="d-flex gap-2">
+                            <input type="hidden" name="state" t-att-value="state_filter"/>
+                            <input type="text" name="search" class="form-control form-control-sm" style="min-width: 220px;"
+                                   placeholder="Search contract, customer, car..." t-att-value="search"/>
+                            <button type="submit" class="btn btn-sm cr-btn-primary">Search</button>
+                        </form>
+                    </div>
+                </div>
+
+                <t t-if="contract_rows">
+                    <div class="cr-card">
+                        <div class="table-responsive">
+                            <table class="table table-hover cr-table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Contract</th>
+                                        <th>Customer</th>
+                                        <th>Vehicle</th>
+                                        <th>Start Date</th>
+                                        <th>End Date</th>
+                                        <th class="text-end">Total</th>
+                                        <th class="text-end">Paid</th>
+                                        <th class="text-end">Remaining</th>
+                                        <th>Status</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="contract_rows" t-as="row">
+                                        <t t-set="c" t-value="row['contract']"/>
+                                        <t t-set="curr" t-value="c.currency_id or default_currency"/>
+                                        <tr>
+                                            <td>
+                                                <a t-att-href="'/my/management/contracts/%d' % c.id" class="cr-link">
+                                                    <t t-esc="c.name"/>
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <div><t t-esc="c.customer_id.name or '—'"/></div>
+                                                <div class="small" style="color: #64748B;" t-if="c.customer_id.phone or c.customer_id.mobile">
+                                                    <t t-esc="c.customer_id.phone or c.customer_id.mobile"/>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div><t t-esc="c.car_id.name or '—'"/></div>
+                                                <div class="small" style="color: #64748B;" t-if="c.car_id.license_plate">
+                                                    <t t-esc="c.car_id.license_plate"/>
+                                                </div>
+                                            </td>
+                                            <td style="white-space: nowrap;"><t t-esc="c.start_date or '—'"/></td>
+                                            <td style="white-space: nowrap;"><t t-esc="c.end_date or '—'"/></td>
+                                            <td class="text-end" style="white-space: nowrap;">
+                                                <t t-out="row['contract_total']" t-options='{"widget": "monetary", "display_currency": curr}'/>
+                                            </td>
+                                            <td class="text-end fw-semibold" style="white-space: nowrap; color: #1E3A5F;">
+                                                <t t-out="row['total_paid']" t-options='{"widget": "monetary", "display_currency": curr}'/>
+                                            </td>
+                                            <td class="text-end" style="white-space: nowrap; color: #64748B;">
+                                                <t t-out="row['remaining_balance']" t-options='{"widget": "monetary", "display_currency": curr}'/>
+                                            </td>
+                                            <td>
+                                                <span t-attf-class="badge #{c.state in ('ongoing', 'returned', 'closed') and 'cr-badge-primary' or (c.state == 'cancelled' and 'cr-badge-muted' or 'cr-badge-soft')}">
+                                                    <t t-esc="state_labels.get(c.state, c.state)"/>
+                                                </span>
+                                            </td>
+                                            <td class="text-end">
+                                                <a t-att-href="'/my/management/contracts/%d' % c.id" class="btn btn-sm cr-btn-outline">
+                                                    Details
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div t-if="pager" class="d-flex justify-content-center mt-4">
+                        <t t-call="portal.pager"/>
+                    </div>
+                </t>
+                <t t-else="">
+                    <div class="cr-card p-4 text-center cr-subtitle">
+                        No rental contracts matched your filter criteria.
+                    </div>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <!-- Management Dashboard: Contract Detail & Linked Payments (Stories 3 & 4) -->
+    <template id="portal_management_contract_detail" name="Management Portal - Contract Detail">
+        <t t-call="portal.portal_layout">
+            <t t-call="car_rental.portal_car_rental_styles"/>
+            <div class="container cr-portal mt-3 mb-5">
+                <nav aria-label="breadcrumb" class="mb-3">
+                    <ol class="breadcrumb small mb-0">
+                        <li class="breadcrumb-item"><a href="/my/home" class="cr-link">My Account</a></li>
+                        <li class="breadcrumb-item"><a href="/my/management" class="cr-link">Management Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="/my/management/contracts" class="cr-link">Rental Contracts</a></li>
+                        <li class="breadcrumb-item active" aria-current="page"><t t-esc="contract.name"/></li>
+                    </ol>
+                </nav>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <div>
+                        <h2 class="cr-title mb-1">
+                            Contract <t t-esc="contract.name"/>
+                            <span t-attf-class="badge ms-2 #{contract.state in ('ongoing', 'returned', 'closed') and 'cr-badge-primary' or (contract.state == 'cancelled' and 'cr-badge-muted' or 'cr-badge-soft')}">
+                                <t t-esc="state_labels.get(contract.state, contract.state)"/>
+                            </span>
+                        </h2>
+                        <p class="cr-subtitle mb-0" t-if="contract.agent_id">
+                            Manager: <strong><t t-esc="contract.agent_id.name"/></strong>
+                        </p>
+                    </div>
+                    <a href="/my/management/contracts" class="btn btn-sm cr-btn-outline">Back to Contracts</a>
+                </div>
+
+                <!-- Financial Summary KPIs -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="cr-kpi-card p-3 h-100">
+                            <div class="cr-kpi-label mb-1">Contract Total</div>
+                            <div class="cr-kpi-value">
+                                <t t-out="contract_total" t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="cr-kpi-card p-3 h-100">
+                            <div class="cr-kpi-label mb-1">Total Paid (Confirmed)</div>
+                            <div class="cr-kpi-value">
+                                <t t-out="total_paid" t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="cr-kpi-card cr-kpi-muted p-3 h-100">
+                            <div class="cr-kpi-label mb-1">Remaining Balance</div>
+                            <div class="cr-kpi-value">
+                                <t t-out="remaining_balance" t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-lg-6">
+                        <div class="cr-card h-100">
+                            <div class="cr-card-header">Customer &amp; Vehicle Information</div>
+                            <div class="p-3 small">
+                                <div class="cr-kpi-label mb-1">Customer</div>
+                                <p class="mb-1"><strong>Name:</strong> <t t-esc="contract.customer_id.name or '—'"/></p>
+                                <p class="mb-1"><strong>Email:</strong> <t t-esc="contract.customer_id.email or '—'"/></p>
+                                <p class="mb-3"><strong>Phone:</strong> <t t-esc="contract.customer_id.phone or contract.customer_id.mobile or '—'"/></p>
+
+                                <div class="cr-kpi-label mb-1">Allocated Vehicle</div>
+                                <p class="mb-1"><strong>Vehicle:</strong> <t t-esc="contract.car_id.name or '—'"/></p>
+                                <p class="mb-1"><strong>Rental Ref:</strong> <t t-esc="contract.car_id.rental_ref or '—'"/></p>
+                                <p class="mb-1"><strong>License Plate:</strong> <t t-esc="contract.car_id.license_plate or '—'"/></p>
+                                <p class="mb-0">
+                                    <strong>Daily Rate:</strong>
+                                    <t t-out="contract.daily_rental_rate or 0.0" t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="cr-card h-100">
+                            <div class="cr-card-header">Rental Period &amp; Financial Breakdown</div>
+                            <div class="p-3 small">
+                                <p class="mb-1"><strong>Start Date:</strong> <t t-esc="contract.start_date or '—'"/></p>
+                                <p class="mb-1"><strong>End Date:</strong> <t t-esc="contract.end_date or '—'"/></p>
+                                <p class="mb-1"><strong>Rental Period:</strong> <t t-esc="contract.period"/> days</p>
+                                <p class="mb-3" t-if="contract.actual_return_date">
+                                    <strong>Actual Return Date:</strong> <t t-esc="contract.actual_return_date"/>
+                                </p>
+                                <hr/>
+                                <p class="mb-1">
+                                    <strong>Calculated Rental Amount:</strong>
+                                    <t t-out="contract.amount or 0.0" t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </p>
+                                <p class="mb-1" t-if="contract.Discount">
+                                    <strong>Discount:</strong>
+                                    <t t-out="contract.Discount" t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </p>
+                                <p class="mb-1" t-if="contract.extra_charges">
+                                    <strong>Extra Charges:</strong>
+                                    <t t-out="contract.extra_charges" t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </p>
+                                <p class="mb-1" t-if="contract.refundable_security_deposit">
+                                    <strong>Security Deposit:</strong>
+                                    <t t-out="contract.refundable_security_deposit" t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </p>
+                                <p class="mb-0" t-if="contract.notes">
+                                    <strong>Notes:</strong> <t t-esc="contract.notes"/>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vehicle Allocations History -->
+                <div class="cr-card mb-4" t-if="contract.vehicle_line_ids">
+                    <div class="cr-card-header">Vehicle Allocation History</div>
+                    <div class="table-responsive">
+                        <table class="table cr-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Vehicle</th>
+                                    <th>From</th>
+                                    <th>To</th>
+                                    <th>Actual Handover</th>
+                                    <th>Actual Release</th>
+                                    <th>State</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="contract.vehicle_line_ids" t-as="line">
+                                    <tr>
+                                        <td><t t-esc="line.vehicle_id.name or '—'"/></td>
+                                        <td><t t-esc="line.date_from or '—'"/></td>
+                                        <td><t t-esc="line.date_to or '—'"/></td>
+                                        <td><t t-esc="line.actual_handover_at or '—'"/></td>
+                                        <td><t t-esc="line.actual_release_at or '—'"/></td>
+                                        <td><span class="badge cr-badge-soft"><t t-esc="line.state"/></span></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Associated Payment Transactions (Story 4) -->
+                <div class="cr-card">
+                    <div class="cr-card-header d-flex justify-content-between align-items-center">
+                        <span>Payment Transactions</span>
+                        <a t-attf-href="/my/management/payments?contract_id=#{contract.id}" class="cr-link small">
+                            Open in Payments View
+                        </a>
+                    </div>
+                    <t t-if="payments">
+                        <div class="table-responsive">
+                            <table class="table table-hover cr-table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Payment Reference</th>
+                                        <th>Payment Date</th>
+                                        <th>Payment Type</th>
+                                        <th>Payment Method</th>
+                                        <th>External Ref</th>
+                                        <th class="text-end">Amount</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="payments" t-as="p">
+                                        <t t-set="pcurr" t-value="p.currency_id or default_currency"/>
+                                        <tr>
+                                            <td class="fw-semibold"><t t-esc="p.name"/></td>
+                                            <td style="white-space: nowrap;"><t t-esc="p.payment_date or '—'"/></td>
+                                            <td><t t-esc="payment_type_labels.get(p.payment_type, p.payment_type)"/></td>
+                                            <td><t t-esc="p.payment_method_id.name or '—'"/></td>
+                                            <td><t t-esc="p.reference or '—'"/></td>
+                                            <td class="text-end" style="white-space: nowrap;">
+                                                <t t-out="p.amount" t-options='{"widget": "monetary", "display_currency": pcurr}'/>
+                                            </td>
+                                            <td>
+                                                <span t-attf-class="badge #{p.state == 'confirmed' and 'cr-badge-primary' or (p.state == 'cancelled' and 'cr-badge-muted' or 'cr-badge-soft')}">
+                                                    <t t-esc="payment_state_labels.get(p.state, p.state)"/>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <div class="p-3 cr-subtitle">
+                            No payment transactions recorded for this contract yet.
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

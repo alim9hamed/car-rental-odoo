@@ -43,7 +43,7 @@
                     <group>
                         <group string="Payment Details">
                             <field name="contract_id" readonly="state != 'draft'"/>
-                            <field name="agent_id" readonly="1"/>
+                            <field name="agent_id"/>
                             <field name="customer_id"/>
                             <field name="payment_date" readonly="state != 'draft'"/>
                             <field name="payment_type" readonly="state != 'draft'"/>

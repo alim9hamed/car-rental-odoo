@@ -12,6 +12,12 @@
         action="car_rental_tenant_action"
         sequence="20" />
 
+    <menuitem id="car_rental_request_menu"
+              name="Rental Requests"
+              parent="menu_car_rental_root"
+              sequence="22"
+              groups="car_rental.group_rental_manager"/>
+
     <menuitem 
         id="menu_rental_vehicle"
         name="Cars"

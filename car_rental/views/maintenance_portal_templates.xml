@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Maintenance Technician Portal: List of Assigned Requests -->
+    <template id="portal_my_maintenance_requests" name="Maintenance Technician Portal - My Maintenance Requests">
+        <t t-call="portal.portal_layout">
+            <t t-call="car_rental.portal_car_rental_styles"/>
+            <div class="container cr-portal mt-3 mb-5">
+                <nav aria-label="breadcrumb" class="mb-3">
+                    <ol class="breadcrumb small mb-0">
+                        <li class="breadcrumb-item"><a href="/my/home" class="cr-link">My Account</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Maintenance Requests</li>
+                    </ol>
+                </nav>
+
+                <div class="mb-3">
+                    <h2 class="cr-title mb-1">Maintenance Technician Portal</h2>
+                    <p class="cr-subtitle mb-0">
+                        Hello <strong><t t-esc="request.env.user.name"/></strong>. Manage vehicle maintenance requests assigned to you.
+                    </p>
+                </div>
+
+                <!-- Filters & Search -->
+                <div class="cr-card p-3 mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Status Filter">
+                            <a t-attf-href="/my/maintenance?state=all&amp;search=#{search}"
+                               t-attf-class="btn #{state_filter == 'all' and 'cr-btn-primary' or 'cr-btn-outline'}">All</a>
+                            <a t-attf-href="/my/maintenance?state=new&amp;search=#{search}"
+                               t-attf-class="btn #{state_filter == 'new' and 'cr-btn-primary' or 'cr-btn-outline'}">New</a>
+                            <a t-attf-href="/my/maintenance?state=running&amp;search=#{search}"
+                               t-attf-class="btn #{state_filter == 'running' and 'cr-btn-primary' or 'cr-btn-outline'}">Running</a>
+                            <a t-attf-href="/my/maintenance?state=done&amp;search=#{search}"
+                               t-attf-class="btn #{state_filter == 'done' and 'cr-btn-primary' or 'cr-btn-outline'}">Done</a>
+                            <a t-attf-href="/my/maintenance?state=cancelled&amp;search=#{search}"
+                               t-attf-class="btn #{state_filter == 'cancelled' and 'cr-btn-primary' or 'cr-btn-outline'}">Cancelled</a>
+                        </div>
+                        <form method="get" action="/my/maintenance" class="d-flex gap-2">
+                            <input type="hidden" name="state" t-att-value="state_filter"/>
+                            <input type="text" name="search" class="form-control form-control-sm" style="min-width: 220px;"
+                                   placeholder="Search ref, vehicle, plate..." t-att-value="search"/>
+                            <button type="submit" class="btn btn-sm cr-btn-primary">Search</button>
+                        </form>
+                    </div>
+                </div>
+
+                <t t-if="maintenance_requests">
+                    <div class="row g-3">
+                        <t t-foreach="maintenance_requests" t-as="req">
+                            <div class="col-md-6">
+                                <div class="cr-card h-100 d-flex flex-column">
+                                    <div class="cr-card-header d-flex justify-content-between align-items-center">
+                                        <span><t t-esc="req.maintenance_reference or ('MR-%d' % req.id)"/></span>
+                                        <span t-attf-class="badge #{req.state == 'done' and 'cr-badge-primary' or (req.state == 'cancelled' and 'cr-badge-muted' or 'cr-badge-soft')}">
+                                            <t t-esc="state_labels.get(req.state, req.state)"/>
+                                        </span>
+                                    </div>
+                                    <div class="p-3 flex-grow-1 d-flex flex-column justify-content-between">
+                                        <div>
+                                            <h5 class="mb-2" style="color: #1E3A5F; font-size: 1.05rem; font-weight: 600;">
+                                                <t t-esc="req.vehicle_id.name or 'N/A'"/>
+                                            </h5>
+                                            <p class="mb-1 small" style="color: #64748B;">
+                                                <strong>Plate:</strong> <t t-esc="req.vehicle_id.license_plate or '—'"/>
+                                                <t t-if="req.vehicle_id.rental_ref">
+                                                    · <strong>Ref:</strong> <t t-esc="req.vehicle_id.rental_ref"/>
+                                                </t>
+                                            </p>
+                                            <p class="mb-1 small">
+                                                <strong>Service Type:</strong> <t t-esc="req.service_type_id.name or '—'"/>
+                                            </p>
+                                            <p class="mb-1 small">
+                                                <strong>Manager:</strong> <t t-esc="req.agent_id.name or '—'"/>
+                                            </p>
+                                            <p class="mb-1 small">
+                                                <strong>Description:</strong> <t t-esc="req.description or 'No description provided'"/>
+                                            </p>
+                                            <p class="mb-1 small" style="color: #64748B;">
+                                                <strong>Created:</strong>
+                                                <t t-esc="req.create_date.strftime('%Y-%m-%d %H:%M') if req.create_date else '—'"/>
+                                            </p>
+                                            <p class="mb-0 small" style="color: #64748B;" t-if="req.completion_date">
+                                                <strong>Completed:</strong> <t t-esc="req.completion_date"/>
+                                            </p>
+                                        </div>
+                                        <div class="mt-3 pt-2 border-top">
+                                            <a t-att-href="'/my/maintenance/%d' % req.id" class="btn btn-sm cr-btn-primary">
+                                                View &amp; Update Request
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                    <div t-if="pager" class="d-flex justify-content-center mt-4">
+                        <t t-call="portal.pager"/>
+                    </div>
+                </t>
+
+                <t t-else="">
+                    <div class="cr-card p-4 text-center cr-subtitle">
+                        No maintenance requests are currently assigned to you.
+                    </div>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <!-- Maintenance Technician Portal: Request Detail & Update Form -->
+    <template id="portal_my_maintenance_detail" name="Maintenance Technician Portal - Request Detail">
+        <t t-call="portal.portal_layout">
+            <t t-call="car_rental.portal_car_rental_styles"/>
+            <div class="container cr-portal mt-3 mb-5">
+                <nav aria-label="breadcrumb" class="mb-3">
+                    <ol class="breadcrumb small mb-0">
+                        <li class="breadcrumb-item"><a href="/my/home" class="cr-link">My Account</a></li>
+                        <li class="breadcrumb-item"><a href="/my/maintenance" class="cr-link">Maintenance Requests</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">
+                            <t t-esc="req.maintenance_reference or ('MR-%d' % req.id)"/>
+                        </li>
+                    </ol>
+                </nav>
+
+                <t t-if="saved">
+                    <div class="alert border mb-3 d-flex justify-content-between align-items-center"
+                         style="background-color: #F8FAFC; border-color: #1E3A5F !important; color: #1E3A5F;" role="alert">
+                        <span>Maintenance request updated and synchronized with Odoo.</span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"/>
+                    </div>
+                </t>
+                <t t-if="error_msg">
+                    <div class="alert border mb-3 d-flex justify-content-between align-items-center"
+                         style="background-color: #F8FAFC; border-color: #64748B !important; color: #1E3A5F;" role="alert">
+                        <span><t t-esc="error_msg"/></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"/>
+                    </div>
+                </t>
+
+                <div class="row g-4">
+                    <div class="col-lg-5">
+                        <div class="cr-card mb-4">
+                            <div class="cr-card-header d-flex justify-content-between align-items-center">
+                                <span>Vehicle &amp; Request Details</span>
+                                <span t-attf-class="badge #{req.state == 'done' and 'cr-badge-primary' or (req.state == 'cancelled' and 'cr-badge-muted' or 'cr-badge-soft')}">
+                                    <t t-esc="state_labels.get(req.state, req.state)"/>
+                                </span>
+                            </div>
+                            <div class="p-3 small">
+                                <p class="mb-2"><strong>Reference:</strong> <t t-esc="req.maintenance_reference or ('MR-%d' % req.id)"/></p>
+                                <p class="mb-2"><strong>Service Type:</strong> <t t-esc="req.service_type_id.name or '—'"/></p>
+                                <p class="mb-2"><strong>Manager:</strong> <t t-esc="req.agent_id.name or '—'"/></p>
+                                <p class="mb-2"><strong>Description:</strong> <t t-esc="req.description or '—'"/></p>
+                                <p class="mb-2">
+                                    <strong>Creation Date:</strong>
+                                    <t t-esc="req.create_date.strftime('%Y-%m-%d %H:%M') if req.create_date else '—'"/>
+                                </p>
+                                <p class="mb-2"><strong>Service Date:</strong> <t t-esc="req.date or '—'"/></p>
+                                <hr/>
+                                <div class="cr-kpi-label mb-2">Vehicle Information</div>
+                                <p class="mb-1"><strong>Vehicle:</strong> <t t-esc="req.vehicle_id.name or '—'"/></p>
+                                <p class="mb-1"><strong>Rental Ref:</strong> <t t-esc="req.vehicle_id.rental_ref or '—'"/></p>
+                                <p class="mb-1"><strong>License Plate:</strong> <t t-esc="req.vehicle_id.license_plate or '—'"/></p>
+                                <p class="mb-1" t-if="req.vehicle_id.vin_sn"><strong>VIN:</strong> <t t-esc="req.vehicle_id.vin_sn"/></p>
+                                <p class="mb-0"><strong>Vehicle Rental State:</strong> <t t-esc="req.vehicle_id.rental_state or '—'"/></p>
+                            </div>
+                        </div>
+
+                        <div class="cr-card" t-if="messages">
+                            <div class="cr-card-header">Recent Activity</div>
+                            <div class="p-3">
+                                <t t-foreach="messages" t-as="msg">
+                                    <div class="border-bottom pb-2 mb-2">
+                                        <div class="small" style="color: #64748B;">
+                                            <strong style="color: #1E3A5F;"><t t-esc="msg.author_id.name or 'System'"/></strong>
+                                            · <t t-esc="msg.date.strftime('%Y-%m-%d %H:%M') if msg.date else ''"/>
+                                        </div>
+                                        <div class="small" t-out="msg.body"/>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-7">
+                        <div class="cr-card">
+                            <div class="cr-card-header">Update Maintenance Status &amp; Completion Info</div>
+                            <div class="p-3">
+                                <form method="post" t-att-action="'/my/maintenance/%d/update' % req.id">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                                    <div class="mb-3">
+                                        <label for="state" class="form-label small fw-semibold" style="color: #1E3A5F;">Maintenance Status</label>
+                                        <select name="state" id="state" class="form-select form-select-sm">
+                                            <option value="new" t-att-selected="req.state == 'new'">New</option>
+                                            <option value="running" t-att-selected="req.state == 'running'">Running</option>
+                                            <option value="done" t-att-selected="req.state == 'done'">Done (Completed)</option>
+                                            <option value="cancelled" t-att-selected="req.state == 'cancelled'">Cancelled</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="row g-3 mb-3">
+                                        <div class="col-md-6">
+                                            <label for="completion_date" class="form-label small fw-semibold" style="color: #1E3A5F;">Completion Date</label>
+                                            <input type="date" name="completion_date" id="completion_date"
+                                                   class="form-control form-control-sm"
+                                                   t-att-value="req.completion_date.strftime('%Y-%m-%d') if req.completion_date else ''"/>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="next_service_date" class="form-label small fw-semibold" style="color: #1E3A5F;">Next Service Date</label>
+                                            <input type="date" name="next_service_date" id="next_service_date"
+                                                   class="form-control form-control-sm"
+                                                   t-att-value="req.next_service_date.strftime('%Y-%m-%d') if req.next_service_date else ''"/>
+                                        </div>
+                                    </div>
+
+                                    <div class="row g-3 mb-3">
+                                        <div class="col-md-6">
+                                            <label for="amount" class="form-label small fw-semibold" style="color: #1E3A5F;">Maintenance Cost</label>
+                                            <input type="number" step="0.01" min="0" name="amount" id="amount"
+                                                   class="form-control form-control-sm"
+                                                   t-att-value="req.amount or 0"/>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="odometer" class="form-label small fw-semibold" style="color: #1E3A5F;">
+                                                Odometer (<t t-esc="req.odometer_unit or 'km'"/>)
+                                            </label>
+                                            <input type="number" step="0.1" min="0" name="odometer" id="odometer"
+                                                   class="form-control form-control-sm"
+                                                   t-att-value="req.odometer or ''"/>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="notes" class="form-label small fw-semibold" style="color: #1E3A5F;">Maintenance &amp; Completion Notes</label>
+                                        <textarea name="notes" id="notes" rows="4" class="form-control form-control-sm"
+                                                  placeholder="Enter diagnostic findings, parts replaced, or completion notes..."><t t-esc="req.notes or ''"/></textarea>
+                                    </div>
+
+                                    <div class="d-flex gap-2">
+                                        <button type="submit" class="btn btn-sm cr-btn-primary">Save &amp; Sync with Odoo</button>
+                                        <a href="/my/maintenance" class="btn btn-sm cr-btn-outline">Back to List</a>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

@@ -24,10 +24,9 @@ class Payment(models.Model):
     )
     agent_id = fields.Many2one(
         'res.users',
-        string='Rental Agent',
+        string='Manager',
         related='contract_id.agent_id',
         store=True,
-        readonly=True,
         index=True,
     )
 

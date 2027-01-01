@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Management Dashboard: Contract Payment Transactions (Story 4) -->
+    <template id="portal_management_payments" name="Management Portal - Contract Payments">
+        <t t-call="portal.portal_layout">
+            <t t-call="car_rental.portal_car_rental_styles"/>
+            <div class="container cr-portal mt-3 mb-5">
+                <nav aria-label="breadcrumb" class="mb-3">
+                    <ol class="breadcrumb small mb-0">
+                        <li class="breadcrumb-item"><a href="/my/home" class="cr-link">My Account</a></li>
+                        <li class="breadcrumb-item"><a href="/my/management" class="cr-link">Management Dashboard</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Contract Payments</li>
+                    </ol>
+                </nav>
+
+                <div class="mb-3">
+                    <h2 class="cr-title mb-1">Contract Payment Transactions</h2>
+                    <p class="cr-subtitle mb-0">
+                        Monitor all payments linked to rental contracts, payment methods, paid totals, and remaining balances.
+                    </p>
+                </div>
+
+                <t t-call="car_rental.portal_management_nav">
+                    <t t-set="active_tab" t-value="'payments'"/>
+                </t>
+
+                <!-- Summary KPIs -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="cr-kpi-card p-3 h-100">
+                            <div class="cr-kpi-label mb-1">Total Confirmed Paid</div>
+                            <div class="cr-kpi-value">
+                                <t t-out="total_confirmed" t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="cr-kpi-card cr-kpi-muted p-3 h-100">
+                            <div class="cr-kpi-label mb-1">Pending (Draft) Payments</div>
+                            <div class="cr-kpi-value">
+                                <t t-out="total_draft" t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="cr-kpi-card cr-kpi-muted p-3 h-100">
+                            <div class="cr-kpi-label mb-1">Total Remaining Balance</div>
+                            <div class="cr-kpi-value">
+                                <t t-out="total_remaining" t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters & Search -->
+                <div class="cr-card p-3 mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Payment Status Filter">
+                            <a t-attf-href="/my/management/payments?state=all&amp;search=#{search}"
+                               t-attf-class="btn #{state_filter == 'all' and 'cr-btn-primary' or 'cr-btn-outline'}">All</a>
+                            <a t-attf-href="/my/management/payments?state=confirmed&amp;search=#{search}"
+                               t-attf-class="btn #{state_filter == 'confirmed' and 'cr-btn-primary' or 'cr-btn-outline'}">Confirmed</a>
+                            <a t-attf-href="/my/management/payments?state=draft&amp;search=#{search}"
+                               t-attf-class="btn #{state_filter == 'draft' and 'cr-btn-primary' or 'cr-btn-outline'}">Draft</a>
+                            <a t-attf-href="/my/management/payments?state=cancelled&amp;search=#{search}"
+                               t-attf-class="btn #{state_filter == 'cancelled' and 'cr-btn-primary' or 'cr-btn-outline'}">Cancelled</a>
+                        </div>
+                        <form method="get" action="/my/management/payments" class="d-flex gap-2">
+                            <input type="hidden" name="state" t-att-value="state_filter"/>
+                            <input type="text" name="search" class="form-control form-control-sm" style="min-width: 220px;"
+                                   placeholder="Search payment, contract, customer..." t-att-value="search"/>
+                            <button type="submit" class="btn btn-sm cr-btn-primary">Search</button>
+                        </form>
+                    </div>
+                </div>
+
+                <t t-if="payments">
+                    <div class="cr-card">
+                        <div class="table-responsive">
+                            <table class="table table-hover cr-table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Payment Ref</th>
+                                        <th>Date</th>
+                                        <th>Contract</th>
+                                        <th>Customer</th>
+                                        <th>Type</th>
+                                        <th>Method</th>
+                                        <th class="text-end">Amount</th>
+                                        <th class="text-end">Contract Paid</th>
+                                        <th class="text-end">Remaining</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="payments" t-as="p">
+                                        <t t-set="pcurr" t-value="p.currency_id or default_currency"/>
+                                        <t t-set="fin" t-value="contract_fin_map.get(p.contract_id.id, {})"/>
+                                        <tr>
+                                            <td class="fw-semibold"><t t-esc="p.name"/></td>
+                                            <td style="white-space: nowrap;"><t t-esc="p.payment_date or '—'"/></td>
+                                            <td>
+                                                <a t-att-href="'/my/management/contracts/%d' % p.contract_id.id" class="cr-link">
+                                                    <t t-esc="p.contract_id.name"/>
+                                                </a>
+                                            </td>
+                                            <td><t t-esc="p.customer_id.name or '—'"/></td>
+                                            <td><t t-esc="type_labels.get(p.payment_type, p.payment_type)"/></td>
+                                            <td><t t-esc="p.payment_method_id.name or '—'"/></td>
+                                            <td class="text-end fw-semibold" style="white-space: nowrap;">
+                                                <t t-out="p.amount" t-options='{"widget": "monetary", "display_currency": pcurr}'/>
+                                            </td>
+                                            <td class="text-end fw-semibold" style="white-space: nowrap; color: #1E3A5F;">
+                                                <t t-out="fin.get('total_paid', 0.0)" t-options='{"widget": "monetary", "display_currency": pcurr}'/>
+                                            </td>
+                                            <td class="text-end" style="white-space: nowrap; color: #64748B;">
+                                                <t t-out="fin.get('remaining_balance', 0.0)" t-options='{"widget": "monetary", "display_currency": pcurr}'/>
+                                            </td>
+                                            <td>
+                                                <span t-attf-class="badge #{p.state == 'confirmed' and 'cr-badge-primary' or (p.state == 'cancelled' and 'cr-badge-muted' or 'cr-badge-soft')}">
+                                                    <t t-esc="state_labels.get(p.state, p.state)"/>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div t-if="pager" class="d-flex justify-content-center mt-4">
+                        <t t-call="portal.pager"/>
+                    </div>
+                </t>
+                <t t-else="">
+                    <div class="cr-card p-4 text-center cr-subtitle">
+                        No rental payment transactions found.
+                    </div>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <!-- Management Dashboard: Maintenance Payments & Expenses (Story 7) -->
+    <template id="portal_management_maintenance_payments" name="Management Portal - Maintenance Payments">
+        <t t-call="portal.portal_layout">
+            <t t-call="car_rental.portal_car_rental_styles"/>
+            <div class="container cr-portal mt-3 mb-5">
+                <nav aria-label="breadcrumb" class="mb-3">
+                    <ol class="breadcrumb small mb-0">
+                        <li class="breadcrumb-item"><a href="/my/home" class="cr-link">My Account</a></li>
+                        <li class="breadcrumb-item"><a href="/my/management" class="cr-link">Management Dashboard</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Maintenance Payments</li>
+                    </ol>
+                </nav>
+
+                <div class="mb-3">
+                    <h2 class="cr-title mb-1">Maintenance Payments &amp; Expenses</h2>
+                    <p class="cr-subtitle mb-0">
+                        Monitor payments linked to vehicle maintenance requests, payment methods, statuses, and total expenses.
+                    </p>
+                </div>
+
+                <t t-call="car_rental.portal_management_nav">
+                    <t t-set="active_tab" t-value="'maintenance_payments'"/>
+                </t>
+
+                <!-- Summary KPIs -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="cr-kpi-card p-3 h-100">
+                            <div class="cr-kpi-label mb-1">Total Maintenance Expenses</div>
+                            <div class="cr-kpi-value">
+                                <t t-out="total_expenses" t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="cr-kpi-card p-3 h-100">
+                            <div class="cr-kpi-label mb-1">Paid Expenses</div>
+                            <div class="cr-kpi-value">
+                                <t t-out="total_paid" t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="cr-kpi-card cr-kpi-muted p-3 h-100">
+                            <div class="cr-kpi-label mb-1">Pending Expenses</div>
+                            <div class="cr-kpi-value">
+                                <t t-out="total_pending" t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters & Search -->
+                <div class="cr-card p-3 mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Payment Status Filter">
+                            <a t-attf-href="/my/management/maintenance-payments?payment_state=all&amp;search=#{search}"
+                               t-attf-class="btn #{payment_state_filter == 'all' and 'cr-btn-primary' or 'cr-btn-outline'}">All</a>
+                            <a t-attf-href="/my/management/maintenance-payments?payment_state=paid&amp;search=#{search}"
+                               t-attf-class="btn #{payment_state_filter == 'paid' and 'cr-btn-primary' or 'cr-btn-outline'}">Paid</a>
+                            <a t-attf-href="/my/management/maintenance-payments?payment_state=pending&amp;search=#{search}"
+                               t-attf-class="btn #{payment_state_filter == 'pending' and 'cr-btn-primary' or 'cr-btn-outline'}">Pending</a>
+                            <a t-attf-href="/my/management/maintenance-payments?payment_state=cancelled&amp;search=#{search}"
+                               t-attf-class="btn #{payment_state_filter == 'cancelled' and 'cr-btn-primary' or 'cr-btn-outline'}">Cancelled</a>
+                        </div>
+                        <form method="get" action="/my/management/maintenance-payments" class="d-flex gap-2">
+                            <input type="hidden" name="payment_state" t-att-value="payment_state_filter"/>
+                            <input type="text" name="search" class="form-control form-control-sm" style="min-width: 220px;"
+                                   placeholder="Search maintenance ref, car, vendor..." t-att-value="search"/>
+                            <button type="submit" class="btn btn-sm cr-btn-primary">Search</button>
+                        </form>
+                    </div>
+                </div>
+
+                <t t-if="maintenance_payments">
+                    <div class="cr-card">
+                        <div class="table-responsive">
+                            <table class="table table-hover cr-table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Maintenance Request</th>
+                                        <th>Vehicle</th>
+                                        <th>Service Type</th>
+                                        <th>Vendor / Ref</th>
+                                        <th>Payment Date</th>
+                                        <th>Payment Method</th>
+                                        <th class="text-end">Amount</th>
+                                        <th>Request Stage</th>
+                                        <th>Payment Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="maintenance_payments" t-as="mp">
+                                        <t t-set="mcurr" t-value="mp.currency_id or default_currency"/>
+                                        <tr>
+                                            <td>
+                                                <a t-att-href="'/my/management/maintenance/%d' % mp.id" class="cr-link">
+                                                    <t t-esc="mp.maintenance_reference or ('MR-%d' % mp.id)"/>
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <div><t t-esc="mp.vehicle_id.name or '—'"/></div>
+                                                <div class="small" style="color: #64748B;" t-if="mp.vehicle_id.license_plate">
+                                                    <t t-esc="mp.vehicle_id.license_plate"/>
+                                                </div>
+                                            </td>
+                                            <td><t t-esc="mp.service_type_id.name or '—'"/></td>
+                                            <td>
+                                                <div><t t-esc="mp.vendor_id.name or '—'"/></div>
+                                                <div class="small" style="color: #64748B;" t-if="mp.inv_ref">
+                                                    <t t-esc="mp.inv_ref"/>
+                                                </div>
+                                            </td>
+                                            <td style="white-space: nowrap;"><t t-esc="mp.date or '—'"/></td>
+                                            <td><t t-esc="mp.payment_method_id.name or 'N/A'"/></td>
+                                            <td class="text-end fw-semibold" style="white-space: nowrap;">
+                                                <t t-out="mp.amount or 0.0" t-options='{"widget": "monetary", "display_currency": mcurr}'/>
+                                            </td>
+                                            <td>
+                                                <span class="badge cr-badge-soft">
+                                                    <t t-esc="state_labels.get(mp.state, mp.state)"/>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span t-attf-class="badge #{mp.payment_state == 'paid' and 'cr-badge-primary' or (mp.payment_state == 'cancelled' and 'cr-badge-muted' or 'cr-badge-soft')}">
+                                                    <t t-esc="payment_state_labels.get(mp.payment_state, mp.payment_state or 'Pending')"/>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div t-if="pager" class="d-flex justify-content-center mt-4">
+                        <t t-call="portal.pager"/>
+                    </div>
+                </t>
+                <t t-else="">
+                    <div class="cr-card p-4 text-center cr-subtitle">
+                        No maintenance payment records found.
+                    </div>
+                </t>
+            </div>
+        </t>
+    </template>
+</odoo>

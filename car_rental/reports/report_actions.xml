@@ -129,7 +129,7 @@
     <!-- Payment Reports (Model: car_rental.payment)                      -->
     <!-- ================================================================ -->
 
-    <!-- Payment Register: lists payments (receipts) and approved deposit refunds/reversals -->
+    <!-- Payment Register: lists recorded payments and refunds -->
     <record id="action_report_payment_register" model="ir.actions.report">
         <field name="name">Payment Register Report</field>
         <field name="model">car_rental.payment</field>

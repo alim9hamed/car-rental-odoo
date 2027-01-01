@@ -17,7 +17,7 @@ class Contract(models.Model):
     customer_id = fields.Many2one("res.partner", string="Customer")
     agent_id = fields.Many2one(
         "res.users",
-        string="Rental Agent",
+        string="Manager",
         index=True,
     )
     car_id = fields.Many2one(
@@ -99,7 +99,10 @@ class Contract(models.Model):
                 vals["name"] = (
                     self.env["ir.sequence"].next_by_code("car.rental.contract") or "New"
                 )
-            if vals.get("state", "draft") == "draft":
+            if (
+                not self.env.context.get("keep_contract_draft")
+                and vals.get("state", "draft") == "draft"
+            ):
                 vals.update(
                     state="confirmed",
                     confirmed_by=self.env.user.id,
@@ -168,7 +171,20 @@ class Contract(models.Model):
                 closed_by=self.env.user.id,
                 closed_at=fields.Datetime.now(),
             )
-        return super().write(vals)
+        to_confirm = (
+            self.filtered(lambda c: c.state != "confirmed")
+            if vals.get("state") == "confirmed"
+            else self.browse()
+        )
+        res = super().write(vals)
+        if to_confirm:
+            super(Contract, to_confirm).write(
+                {
+                    "confirmed_by": self.env.user.id,
+                    "confirmed_at": fields.Datetime.now(),
+                }
+            )
+        return res
 
     @api.constrains("start_date", "end_date")
     def _check_contract_dates(self):
