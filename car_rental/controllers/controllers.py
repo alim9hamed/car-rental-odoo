@@ -3,7 +3,10 @@ from collections import defaultdict
 from markupsafe import Markup
 
 from odoo import fields, http
-from odoo.addons.portal.controllers.portal import CustomerPortal, pager as portal_pager
+from odoo.addons.portal.controllers.portal import (  # type: ignore[import-not-found]
+    CustomerPortal,
+    pager as portal_pager,
+)
 from odoo.http import request
 
 
