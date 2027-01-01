@@ -10,3 +10,4 @@ from . import availability
 from . import contract_allocation
 from . import fleet_vehicle_history
 from . import rental_request
+from . import res_company

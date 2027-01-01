@@ -42,6 +42,7 @@
         "data/maintenance_sequence.xml",
         "data/rental_request_sequence.xml",
         "data/rental_request_mail_templates.xml",
+        'data/paperformat.xml',
         "views/contract_views.xml",
         "views/contract_allocation_views.xml",
         "views/payment_method_views.xml",

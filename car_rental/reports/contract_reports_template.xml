@@ -1,14 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- Shared style for the rental reports -->
+    <template id="rental_report_style">
+        <style>
+            .o_rr_title { color: #714B67; font-weight: bold; text-align: center;
+                          border-bottom: 3px solid #714B67; padding-bottom: 8px; margin-bottom: 16px; }
+            .o_rr_info { background-color: #f8f9fa; border: 1px solid #dee2e6;
+                         padding: 10px 4px; margin-left: 0; margin-right: 0; font-size: 16px; }
+            .o_rr_table { font-size: 14px; }
+            .o_rr_table th, .o_rr_table td { padding: 12px 5px !important; vertical-align: middle; }
+            .o_rr_table thead tr { background-color: #714B67; color: #ffffff; }
+            .o_rr_table tr { page-break-inside: avoid; }
+            .o_rr_badge { display: inline-block; border: 1px solid #714B67; color: #714B67;
+                          border-radius: 10px; padding: 1px 8px; white-space: nowrap; }
+        </style>
+    </template>
+
     <!-- Rental Contracts Report Template -->
     <template id="report_rental_contracts">
         <t t-call="web.html_container">
             <t t-call="web.external_layout">
                 <div class="page">
                     <div class="oe_structure"/>
-                    <h2>Rental Contracts Report</h2>
+                    <t t-call="car_rental.rental_report_style"/>
+                    <h2 class="o_rr_title"   style="color: #714B67; font-weight: bold; border-bottom: 3px solid #714B67; padding-bottom: 8px; margin-bottom: 16px;">Rental Contracts Report
+                        
+                    </h2>
 
-                    <div class="row mb-3">
+                    <div class="row mb-4 o_rr_info">
                         <div class="col-6">
                             <strong>Report Date:</strong>
                             <span style="white-space: nowrap;" t-out="report_date"/>
@@ -30,7 +49,7 @@
                         </div>
                     </div>
 
-                    <table class="table table-sm table-striped">
+                    <table class="table table-bordered table-striped text-center o_rr_table">
                         <thead>
                             <tr>
                                 <th>Reference</th>
@@ -48,13 +67,13 @@
                             <t t-foreach="rows" t-as="row">
                                 <t t-set="contract" t-value="row['contract']"/>
                                 <tr>
-                                    <td><span t-out="contract.name or '-'"/></td>
+                                    <td><strong t-out="contract.name or '-'"/></td>
                                     <td><span t-out="contract.customer_id.name or '-'"/></td>
                                     <td><span t-out="contract.car_id.name or '-'"/></td>
                                     <td style="white-space: nowrap;"><span t-out="contract.start_date or '-'"/></td>
                                     <td style="white-space: nowrap;"><span t-out="contract.end_date or '-'"/></td>
                                     <td style="white-space: nowrap;"><span t-out="contract.actual_return_date or '-'"/></td>
-                                    <td><span t-out="row['state_label']"/></td>
+                                    <td><span class="o_rr_badge" t-out="row['state_label']"/></td>
                                     <td t-if="can_view_finance" class="text-end" style="white-space: nowrap;">
                                         <span t-out="row['final_amount']"
                                               t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
@@ -83,9 +102,10 @@
             <t t-call="web.external_layout">
                 <div class="page">
                     <div class="oe_structure"/>
-                    <h2>Upcoming Returns Report</h2>
+                    <t t-call="car_rental.rental_report_style"/>
+                    <h2 class="o_rr_title"  style="color: #714B67; font-weight: bold; border-bottom: 3px solid #714B67; padding-bottom: 8px; margin-bottom: 16px;">Upcoming Returns Report</h2>
 
-                    <div class="row mb-3">
+                    <div class="row mb-4 o_rr_info">
                         <div class="col-6">
                             <strong>Period:</strong>
                             <span style="white-space: nowrap;" t-out="date_from"/> to
@@ -100,7 +120,7 @@
                         </div>
                     </div>
 
-                    <table class="table table-sm table-striped">
+                    <table class="table table-bordered table-striped text-center o_rr_table">
                         <thead>
                             <tr>
                                 <th>Reference</th>
@@ -118,7 +138,7 @@
                             <t t-foreach="rows" t-as="row">
                                 <t t-set="contract" t-value="row['contract']"/>
                                 <tr>
-                                    <td><span t-out="contract.name or '-'"/></td>
+                                    <td><strong t-out="contract.name or '-'"/></td>
                                     <td><span t-out="contract.customer_id.name or '-'"/></td>
                                     <td><span t-out="contract.customer_id.phone or contract.customer_id.mobile or '-'"/></td>
                                     <td><span t-out="contract.car_id.name or '-'"/></td>
@@ -126,7 +146,7 @@
                                     <td style="white-space: nowrap;"><span t-out="contract.start_date or '-'"/></td>
                                     <td style="white-space: nowrap;"><span t-out="contract.end_date or '-'"/></td>
                                     <td class="text-end" t-out="row['days_remaining']"/>
-                                    <td><span t-out="row['state_label']"/></td>
+                                    <td><span class="o_rr_badge" t-out="row['state_label']"/></td>
                                 </tr>
                             </t>
                             <tr t-if="not rows">
@@ -147,9 +167,10 @@
             <t t-call="web.external_layout">
                 <div class="page">
                     <div class="oe_structure"/>
-                    <h2>Overdue Rentals Report</h2>
+                    <t t-call="car_rental.rental_report_style"/>
+                    <h2 class="o_rr_title"  style="color: #714B67; font-weight: bold; border-bottom: 3px solid #714B67; padding-bottom: 8px; margin-bottom: 16px;">Overdue Rentals Report</h2>
 
-                    <div class="row mb-3">
+                    <div class="row mb-4 o_rr_info">
                         <div class="col-6">
                             <strong>As of Date:</strong>
                             <span style="white-space: nowrap;" t-out="report_date"/>
@@ -166,7 +187,7 @@
                         </div>
                     </div>
 
-                    <table class="table table-sm table-striped">
+                    <table class="table table-bordered table-striped text-center o_rr_table">
                         <thead>
                             <tr>
                                 <th>Reference</th>
@@ -184,7 +205,7 @@
                             <t t-foreach="rows" t-as="row">
                                 <t t-set="contract" t-value="row['contract']"/>
                                 <tr>
-                                    <td><span t-out="contract.name or '-'"/></td>
+                                    <td><strong t-out="contract.name or '-'"/></td>
                                     <td><span t-out="contract.customer_id.name or '-'"/></td>
                                     <td><span t-out="contract.customer_id.phone or contract.customer_id.mobile or '-'"/></td>
                                     <td><span t-out="contract.car_id.name or '-'"/></td>
@@ -194,7 +215,7 @@
                                     <td class="text-end text-danger">
                                         <strong t-out="row['days_overdue']"/>
                                     </td>
-                                    <td><span t-out="row['state_label']"/></td>
+                                    <td><span class="o_rr_badge" t-out="row['state_label']"/></td>
                                 </tr>
                             </t>
                             <tr t-if="not rows">
@@ -215,9 +236,10 @@
             <t t-call="web.external_layout">
                 <div class="page">
                     <div class="oe_structure"/>
-                    <h2>Outstanding Balances Report</h2>
+                    <t t-call="car_rental.rental_report_style"/>
+                    <h2 class="o_rr_title"  style="color: #714B67; font-weight: bold; border-bottom: 3px solid #714B67; padding-bottom: 8px; margin-bottom: 16px;">Outstanding Balances Report</h2>
 
-                    <div class="row mb-3">
+                    <div class="row mb-4 o_rr_info">
                         <div class="col-6">
                             <strong>Report Date:</strong>
                             <span style="white-space: nowrap;" t-out="report_date"/>
@@ -234,7 +256,7 @@
                         </div>
                     </div>
 
-                    <table class="table table-sm table-striped">
+                    <table class="table table-bordered table-striped text-center o_rr_table">
                         <thead>
                             <tr>
                                 <th>Contract</th>
@@ -251,7 +273,7 @@
                             <t t-foreach="rows" t-as="row">
                                 <t t-set="contract" t-value="row['contract']"/>
                                 <tr>
-                                    <td><span t-out="contract.name or '-'"/></td>
+                                    <td><strong t-out="contract.name or '-'"/></td>
                                     <td><span t-out="contract.customer_id.name or '-'"/></td>
                                     <td><span t-out="contract.car_id.name or '-'"/></td>
                                     <td style="white-space: nowrap;">
@@ -259,7 +281,7 @@
                                         -
                                         <span t-out="contract.end_date or '-'"/>
                                     </td>
-                                    <td><span t-out="row['state_label']"/></td>
+                                    <td><span class="o_rr_badge" t-out="row['state_label']"/></td>
                                     <td class="text-end" style="white-space: nowrap;">
                                         <span t-out="row['final_amount']"
                                               t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
