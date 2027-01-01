@@ -1,5 +1,5 @@
 from odoo import api, fields, models
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 
 class Contract(models.Model):
@@ -185,6 +185,12 @@ class Contract(models.Model):
                 }
             )
         return res
+
+    def action_close(self):
+        self.ensure_one()
+        if self.state != "returned":
+            raise UserError("Only returned contracts can be closed.")
+        self.write({"state": "closed"})
 
     @api.constrains("start_date", "end_date")
     def _check_contract_dates(self):
