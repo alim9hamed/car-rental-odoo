@@ -1,5 +1,5 @@
 from odoo import api, fields, models
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 
 class Contract(models.Model):
@@ -191,6 +191,25 @@ class Contract(models.Model):
                 }
             )
         return res
+
+    def action_open_cancel_wizard(self):
+        self.ensure_one()
+        if self.state not in ("draft", "confirmed"):
+            raise UserError("Only draft or confirmed contracts can be cancelled.")
+        return {
+            "type": "ir.actions.act_window",
+            "name": "Cancel Contract",
+            "res_model": "rental.contract.cancel.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_contract_id": self.id},
+        }
+
+    def action_close(self):
+        self.ensure_one()
+        if self.state != "returned":
+            raise UserError("Only returned contracts can be closed.")
+        self.write({"state": "closed"})
 
     @api.constrains("start_date", "end_date")
     def _check_contract_dates(self):

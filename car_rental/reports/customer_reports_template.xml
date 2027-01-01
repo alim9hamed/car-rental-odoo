@@ -6,9 +6,23 @@
             <t t-call="web.external_layout">
                 <div class="page">
                     <div class="oe_structure"/>
-                    <h2>Customer Rental History Report</h2>
 
-                    <div class="row mb-3">
+                    <style>
+                        .o_rental_table th, .o_rental_table td {
+                            padding: 14px 6px !important;
+                            vertical-align: middle;
+                        }
+                    </style>
+
+                    <!-- Title -->
+                    <h2 class="text-center"
+                        style="color: #714B67; font-weight: bold; border-bottom: 3px solid #714B67; padding-bottom: 8px; margin-bottom: 16px;">
+                        Customer Rental History Report
+                    </h2>
+
+                    <!-- Report info -->
+                    <div class="row mb-4"
+                         style="background-color: #f8f9fa; border: 1px solid #dee2e6; padding: 10px 4px; margin-left: 0; margin-right: 0;">
                         <div class="col-6">
                             <strong>Report Date:</strong>
                             <span style="white-space: nowrap;" t-out="report_date"/>
@@ -33,27 +47,33 @@
                     <t t-foreach="rows" t-as="row">
                         <t t-set="customer" t-value="row['customer']"/>
                         <div class="mb-4" style="page-break-inside: avoid;">
-                            <h4 class="border-bottom pb-1">
-                                <span t-out="customer.name"/>
-                            </h4>
-                            <div class="row mb-2 small">
-                                <div class="col-4">
-                                    <strong>Phone:</strong>
-                                    <span t-out="customer.phone or customer.mobile or '-'"/>
-                                </div>
-                                <div class="col-4">
-                                    <strong>Email:</strong>
-                                    <span t-out="customer.email or '-'"/>
-                                </div>
-                                <div class="col-4 text-end">
-                                    <strong>Total Contracts:</strong>
-                                    <span t-out="len(row['contracts'])"/>
+
+                            <!-- Customer card -->
+                            <div style="background-color: #f3eef2; border-left: 5px solid #714B67; padding: 8px 12px; margin-bottom: 8px;">
+                                <h4 style="color: #714B67; font-weight: bold; margin-bottom: 6px;">
+                                    <span t-out="customer.name"/>
+                                </h4>
+                                <div class="row" style="font-size: 16px;">
+                                    <div class="col-4">
+                                        <strong>Phone:</strong>
+                                        <span t-out="customer.phone or customer.mobile or '-'"/>
+                                    </div>
+                                    <div class="col-4">
+                                        <strong>Email:</strong>
+                                        <span t-out="customer.email or '-'"/>
+                                    </div>
+                                    <div class="col-4 text-end">
+                                        <strong>Total Contracts:</strong>
+                                        <span t-out="len(row['contracts'])"/>
+                                    </div>
                                 </div>
                             </div>
 
-                            <table class="table table-sm table-striped">
+                            <!-- Contracts table -->
+                            <table class="table table-bordered table-striped text-center o_rental_table"
+                                   style="font-size: 17px;">
                                 <thead>
-                                    <tr>
+                                    <tr style="background-color: #714B67; color: #ffffff;">
                                         <th>Contract</th>
                                         <th>Vehicle</th>
                                         <th>Plate</th>
@@ -66,18 +86,21 @@
                                 <tbody>
                                     <t t-foreach="row['contracts']" t-as="c_row">
                                         <t t-set="contract" t-value="c_row['contract']"/>
-                                        <tr>
-                                            <td><span t-out="contract.name or '-'"/></td>
+                                        <tr style="page-break-inside: avoid;">
+                                            <td style="white-space: nowrap; font-weight: bold;"><span t-out="contract.name or '-'"/></td>
                                             <td><span t-out="contract.car_id.name or '-'"/></td>
-                                            <td><span t-out="contract.car_id.license_plate or '-'"/></td>
+                                            <td style="white-space: nowrap;"><span t-out="contract.car_id.license_plate or '-'"/></td>
                                             <td style="white-space: nowrap;"><span t-out="contract.start_date or '-'"/></td>
                                             <td style="white-space: nowrap;"><span t-out="contract.end_date or '-'"/></td>
                                             <td style="white-space: nowrap;"><span t-out="contract.actual_return_date or '-'"/></td>
-                                            <td><span t-out="c_row['state_label']"/></td>
+                                            <td>
+                                                <span style="display: inline-block; border: 1px solid #714B67; color: #714B67; border-radius: 10px; padding: 1px 8px; white-space: nowrap;"
+                                                      t-out="c_row['state_label']"/>
+                                            </td>
                                         </tr>
                                     </t>
                                     <tr t-if="not row['contracts']">
-                                        <td colspan="7" class="text-center text-muted">
+                                        <td colspan="7" class="text-center text-muted" style="padding: 12px;">
                                             No rental contracts found for this customer.
                                         </td>
                                     </tr>
@@ -86,7 +109,8 @@
                         </div>
                     </t>
 
-                    <div t-if="not rows" class="text-center text-muted">
+                    <div t-if="not rows" class="text-center text-muted"
+                         style="border: 1px dashed #adb5bd; padding: 24px;">
                         No customers found for the selected criteria.
                     </div>
                 </div>

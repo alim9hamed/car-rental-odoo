@@ -1,0 +1,19 @@
+<odoo>
+<record id="paperformat_custom_a4" model="report.paperformat">
+<field name="name">Custom A4</field>
+<field name="format">A4</field>
+<field name="orientation">Portrait</field>
+<field name="margin_top">30</field>
+<field name="header_spacing">20</field>
+<field name="margin_bottom">25</field>
+<field name="margin_left">7</field>
+<field name="margin_right">7</field>
+<field name="dpi">90</field>
+</record>
+<function model="res.company" name="write">
+<value eval="[ref('base.main_company')]"/>
+<value eval="{'paperformat_id': ref('paperformat_custom_a4')}"/>
+</function>
+<!--  Company name and logo  -->
+<function model="res.company" name="_set_report_branding"/>
+</odoo>
