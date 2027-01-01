@@ -151,6 +151,8 @@ class Maintenace(models.Model):
     def action_start_maintenance(self):
 
         self.ensure_one()
+        if self.state != 'new':
+            raise UserError("Only new maintenance records can be started.")
 
         contract = self._get_ongoing_contract()
 
@@ -178,5 +180,26 @@ class Maintenace(models.Model):
             'state': 'running'
         })
 
+        return True
+
+    def action_done_maintenance(self):
+        self.ensure_one()
+        if self.state != 'running':
+            raise UserError("Only running maintenance records can be completed.")
+        self.write({
+            'state': 'done',
+            'completion_date': fields.Date.context_today(self),
+            'payment_state': 'paid',
+        })
+        return True
+
+    def action_cancel_maintenance(self):
+        self.ensure_one()
+        if self.state not in ('new', 'running'):
+            raise UserError("Only new or running maintenance records can be cancelled.")
+        self.write({
+            'state': 'cancelled',
+            'payment_state': 'cancelled',
+        })
         return True
   

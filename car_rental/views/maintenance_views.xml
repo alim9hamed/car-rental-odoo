@@ -27,6 +27,16 @@
                             type="object"
                             class="btn-primary"
                             invisible="state != 'new'"/>
+                    <button name="action_done_maintenance"
+                            string="Done"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state != 'running'"/>
+                    <button name="action_cancel_maintenance"
+                            string="Cancel"
+                            type="object"
+                            class="btn-secondary"
+                            invisible="state not in ('new', 'running')"/>
            
             </xpath>
 
