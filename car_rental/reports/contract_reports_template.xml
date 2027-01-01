@@ -244,7 +244,6 @@
                                 <th>State</th>
                                 <th class="text-end">Final Amount</th>
                                 <th class="text-end">Paid Amount</th>
-                                <th class="text-end">Deposit Held</th>
                                 <th class="text-end">Remaining Balance</th>
                             </tr>
                         </thead>
@@ -270,17 +269,13 @@
                                               t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
                                     </td>
                                     <td class="text-end" style="white-space: nowrap;">
-                                        <span t-out="row['deposit_held']"
-                                              t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
-                                    </td>
-                                    <td class="text-end" style="white-space: nowrap;">
                                         <span t-out="row['remaining_amount']"
                                               t-options='{"widget": "monetary", "display_currency": row["currency"]}'/>
                                     </td>
                                 </tr>
                             </t>
                             <tr t-if="not rows">
-                                <td colspan="9" class="text-center text-muted">
+                                <td colspan="8" class="text-center text-muted">
                                     No contracts with outstanding balances found for the selected criteria.
                                 </td>
                             </tr>
@@ -297,10 +292,6 @@
                                             t-options='{"widget": "monetary", "display_currency": default_currency}'/>
                                 </td>
                                 <td class="text-end" style="white-space: nowrap;">
-                                    <strong t-out="totals['deposit_held']"
-                                            t-options='{"widget": "monetary", "display_currency": default_currency}'/>
-                                </td>
-                                <td class="text-end" style="white-space: nowrap;">
                                     <strong t-out="totals['remaining_amount']"
                                             t-options='{"widget": "monetary", "display_currency": default_currency}'/>
                                 </td>
@@ -308,8 +299,7 @@
                         </tfoot>
                     </table>
                     <p t-if="rows" class="small text-muted">
-                        Note: Paid Amount includes confirmed non-deposit payments only.
-                        Security deposits held are shown separately. Draft and cancelled contracts are excluded.
+                        Note: Draft and cancelled contracts are excluded.
                     </p>
                 </div>
             </t>

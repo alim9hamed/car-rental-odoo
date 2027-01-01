@@ -34,11 +34,9 @@
                         <strong>Note:</strong>
                         <span t-out="excluded_count"/> draft or cancelled payment(s) are shown below
                         for reference and excluded from confirmed totals.
-                        Approved deposit refunds (net of refund reversals) are included in totals.
                     </div>
                     <div t-else="" class="alert alert-light border py-2 small" role="alert">
-                        Totals include <strong>Confirmed</strong> payments and <strong>Approved</strong>
-                        deposit refunds (net of refund reversals).
+                        Totals include <strong>Confirmed</strong> payments.
                     </div>
 
                     <table class="table table-sm table-bordered mb-3">
@@ -121,7 +119,7 @@
                             </t>
                             <tr t-if="not rows">
                                 <td colspan="10" class="text-center text-muted">
-                                    No payments or deposit refunds found for the selected criteria.
+                                    No payments found for the selected criteria.
                                 </td>
                             </tr>
                         </tbody>

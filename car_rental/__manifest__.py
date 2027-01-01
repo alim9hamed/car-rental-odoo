@@ -67,7 +67,6 @@
         "reports/customer_reports_template.xml",
         "reports/maintenance_reports_template.xml",
         "reports/payment_reports_template.xml",
-        "reports/deposit_reports_template.xml",
         "reports/report_actions.xml",
     ],
     # only loaded in demonstration mode
