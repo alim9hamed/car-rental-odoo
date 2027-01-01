@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="footer_arabia"
+              inherit_id="website.footer_custom"
+              name="ARABIA Car Rental Footer">
+
+        <xpath expr="//div[@id='footer']//h5[normalize-space(.)='Useful Links']"
+               position="replace">
+            <h5 class="mb-3">Quick Links</h5>
+        </xpath>
+
+        <xpath expr="//div[@id='footer']//h5[normalize-space(.)='About us']"
+               position="replace">
+            <h5 class="mb-3">About ARABIA</h5>
+        </xpath>
+
+        <xpath expr="//div[@id='footer']//div[contains(@class,'col-lg-5')][1]/p"
+               position="replace">
+            <p>
+                ARABIA provides reliable car rental services, flexible options,
+                and a convenient way to find the right vehicle for every journey.
+                Browse our available vehicles and request your rental online.
+            </p>
+        </xpath>
+
+        <xpath expr="//div[@id='footer']//a[normalize-space(.)='About us' and @href='#']"
+               position="replace">
+            <a href="/#homepage_vehicle_block">About ARABIA</a>
+        </xpath>
+
+        <xpath expr="//div[@id='footer']//a[normalize-space(.)='Products' and @href='#']"
+               position="replace">
+            <a href="/vehicles">Available Vehicles</a>
+        </xpath>
+
+        <xpath expr="//div[@id='footer']//a[normalize-space(.)='Services' and @href='#']"
+               position="replace">
+            <a href="/rental-request">Rental Request</a>
+        </xpath>
+
+        <xpath expr="//div[@id='footer']//a[normalize-space(.)='Legal' and @href='#']"
+               position="replace">
+            <a href="/privacy">Privacy Policy</a>
+        </xpath>
+
+        <xpath expr="//div[@id='footer']//h5[normalize-space(.)='Connect with us']"
+               position="replace">
+            <h5 class="mb-3">Contact ARABIA</h5>
+        </xpath>
+
+        <xpath expr="//div[@id='footer']//a[contains(@href,'mailto:info@yourcompany.example.com')]"
+               position="replace">
+            <a href="mailto:info@arabia-rental.example.com">
+                info@arabia-rental.example.com
+            </a>
+        </xpath>
+
+    </template>
+
+    <template id="footer_arabia_copyright"
+              inherit_id="website.footer_copyright_company_name"
+              name="ARABIA Copyright">
+
+        <xpath expr="//span[hasclass('o_footer_copyright_name')]"
+               position="replace">
+            <span class="o_footer_copyright_name me-2">
+                Copyright © ARABIA
+            </span>
+        </xpath>
+
+    </template>
+
+</odoo>

@@ -30,8 +30,7 @@
     "category": "Services",
     "version": "17.0.1.0.0",
     # any module necessary for this one to work correctly
-    "depends": ["base", "contacts", "fleet", "mail", "website"],
-
+    "depends": ["base", "contacts", "fleet", "mail", "website", "base_automation"],
     # always loaded
     "data": [
         "security/security.xml",
@@ -62,6 +61,8 @@
         "views/website/vehicle_detail_templates.xml",
         "views/website/rental_request_templates.xml",
         "views/website/navbar_templates.xml",
+        "views/website/homepage_templates.xml",
+        "views/website/footer_templates.xml",
         "reports/vehicle_reports_template.xml",
         "reports/contract_reports_template.xml",
         "reports/customer_reports_template.xml",
