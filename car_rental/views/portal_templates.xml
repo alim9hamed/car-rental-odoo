@@ -1,0 +1,378 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Shared 2-Color Portal Styles (Navy #1E3A5F + Slate #64748B) -->
+    <template id="portal_car_rental_styles" name="Car Rental Portal Styles">
+        <style>
+            .cr-portal {
+                --cr-primary: #1E3A5F;
+                --cr-secondary: #64748B;
+                --cr-bg-soft: #F8FAFC;
+                --cr-border: #E2E8F0;
+            }
+            .cr-portal .cr-title {
+                color: var(--cr-primary);
+                font-size: 1.5rem;
+                font-weight: 700;
+            }
+            .cr-portal .cr-subtitle {
+                color: var(--cr-secondary);
+                font-size: 0.9rem;
+            }
+            .cr-portal .cr-card {
+                border: 1px solid var(--cr-border);
+                border-radius: 0.5rem;
+                background: #FFFFFF;
+                box-shadow: 0 1px 2px rgba(30, 58, 95, 0.04);
+            }
+            .cr-portal .cr-card-header {
+                background-color: var(--cr-bg-soft);
+                border-bottom: 1px solid var(--cr-border);
+                color: var(--cr-primary);
+                font-weight: 600;
+                padding: 0.75rem 1rem;
+            }
+            .cr-portal .cr-kpi-card {
+                border: 1px solid var(--cr-border);
+                border-top: 3px solid var(--cr-primary);
+                border-radius: 0.5rem;
+                background: #FFFFFF;
+                transition: border-color 0.15s ease, transform 0.15s ease;
+            }
+            .cr-portal .cr-kpi-card.cr-kpi-muted {
+                border-top-color: var(--cr-secondary);
+            }
+            .cr-portal a:hover .cr-kpi-card {
+                transform: translateY(-1px);
+                border-color: var(--cr-primary);
+            }
+            .cr-portal .cr-kpi-label {
+                color: var(--cr-secondary);
+                font-size: 0.75rem;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+            }
+            .cr-portal .cr-kpi-value {
+                color: var(--cr-primary);
+                font-size: 1.35rem;
+                font-weight: 700;
+                white-space: nowrap;
+            }
+            .cr-portal .cr-kpi-sub {
+                color: var(--cr-secondary);
+                font-size: 0.8rem;
+            }
+            .cr-portal .cr-btn-primary {
+                background-color: var(--cr-primary);
+                border-color: var(--cr-primary);
+                color: #FFFFFF;
+            }
+            .cr-portal .cr-btn-primary:hover {
+                background-color: #162B47;
+                border-color: #162B47;
+                color: #FFFFFF;
+            }
+            .cr-portal .cr-btn-outline {
+                border-color: var(--cr-border);
+                color: var(--cr-primary);
+                background: #FFFFFF;
+            }
+            .cr-portal .cr-btn-outline:hover {
+                background-color: var(--cr-bg-soft);
+                border-color: var(--cr-primary);
+                color: var(--cr-primary);
+            }
+            .cr-portal .cr-nav-pills .nav-link {
+                color: var(--cr-secondary);
+                font-size: 0.875rem;
+                font-weight: 500;
+                border: 1px solid var(--cr-border);
+                background: #FFFFFF;
+                padding: 0.4rem 0.85rem;
+                border-radius: 0.375rem;
+            }
+            .cr-portal .cr-nav-pills .nav-link:hover {
+                color: var(--cr-primary);
+                border-color: var(--cr-primary);
+            }
+            .cr-portal .cr-nav-pills .nav-link.active {
+                background-color: var(--cr-primary);
+                border-color: var(--cr-primary);
+                color: #FFFFFF;
+            }
+            .cr-portal .cr-badge-primary {
+                background-color: var(--cr-primary);
+                color: #FFFFFF;
+                font-weight: 500;
+            }
+            .cr-portal .cr-badge-soft {
+                background-color: #E2E8F0;
+                color: var(--cr-primary);
+                font-weight: 500;
+            }
+            .cr-portal .cr-badge-muted {
+                background-color: var(--cr-secondary);
+                color: #FFFFFF;
+                font-weight: 500;
+            }
+            .cr-portal .cr-table th {
+                background-color: var(--cr-bg-soft);
+                color: var(--cr-primary);
+                font-size: 0.8rem;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.03em;
+                border-bottom: 1px solid var(--cr-border);
+            }
+            .cr-portal .cr-table td {
+                font-size: 0.875rem;
+                vertical-align: middle;
+            }
+            .cr-portal .cr-link {
+                color: var(--cr-primary);
+                text-decoration: none;
+                font-weight: 600;
+            }
+            .cr-portal .cr-link:hover {
+                text-decoration: underline;
+            }
+        </style>
+    </template>
+
+    <!-- Shared Management Sub-Navigation Bar -->
+    <template id="portal_management_nav" name="Management Portal Navigation">
+        <ul class="nav nav-pills cr-nav-pills gap-2 mb-4">
+            <li class="nav-item">
+                <a href="/my/management"
+                   t-attf-class="nav-link #{active_tab == 'dashboard' and 'active' or ''}">Overview</a>
+            </li>
+            <li class="nav-item">
+                <a href="/my/management/contracts"
+                   t-attf-class="nav-link #{active_tab == 'contracts' and 'active' or ''}">Rental Contracts</a>
+            </li>
+            <li class="nav-item">
+                <a href="/my/management/payments"
+                   t-attf-class="nav-link #{active_tab == 'payments' and 'active' or ''}">Contract Payments</a>
+            </li>
+            <li class="nav-item">
+                <a href="/my/management/tenants"
+                   t-attf-class="nav-link #{active_tab == 'tenants' and 'active' or ''}">Active Tenants</a>
+            </li>
+            <li class="nav-item">
+                <a href="/my/management/maintenance"
+                   t-attf-class="nav-link #{active_tab == 'maintenance' and 'active' or ''}">Maintenance</a>
+            </li>
+            <li class="nav-item">
+                <a href="/my/management/maintenance-payments"
+                   t-attf-class="nav-link #{active_tab == 'maintenance_payments' and 'active' or ''}">Maintenance Payments</a>
+            </li>
+        </ul>
+    </template>
+
+    <!-- Portal My Home Menu Entries: ONLY Management Dashboard + Maintenance -->
+    <template id="portal_my_home_car_rental" name="Portal My Home: Car Rental" inherit_id="portal.portal_my_home" priority="30">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+            <t t-set="portal_service_category_enable" t-value="True"/>
+        </xpath>
+
+        <div id="portal_service_category" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/portal/static/src/img/portal-connection.svg'"/>
+                <t t-set="title">Management Dashboard</t>
+                <t t-set="text">Manage active contracts, payments, tenants, and maintenance operations.</t>
+                <t t-set="url" t-value="'/my/management'"/>
+                <t t-set="config_card" t-value="True"/>
+            </t>
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/portal/static/src/img/portal-addresses.svg'"/>
+                <t t-set="title">Maintenance Requests</t>
+                <t t-set="text">View assigned vehicle maintenance requests, update status, and log notes.</t>
+                <t t-set="url" t-value="'/my/maintenance'"/>
+                <t t-set="config_card" t-value="True"/>
+            </t>
+        </div>
+    </template>
+
+    <!-- Management Dashboard Overview Page (contains all 5 sections inside) -->
+    <template id="portal_management_dashboard" name="Management Portal - Dashboard">
+        <t t-call="portal.portal_layout">
+            <t t-call="car_rental.portal_car_rental_styles"/>
+            <div class="container cr-portal mt-3 mb-5">
+                <nav aria-label="breadcrumb" class="mb-3">
+                    <ol class="breadcrumb small mb-0">
+                        <li class="breadcrumb-item"><a href="/my/home" class="cr-link">My Account</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Management Dashboard</li>
+                    </ol>
+                </nav>
+
+                <div class="mb-3">
+                    <h2 class="cr-title mb-1">Car Rental Management Dashboard</h2>
+                    <p class="cr-subtitle mb-0">
+                        Monitor active rental contracts, payments, active tenants, and vehicle maintenance operations.
+                    </p>
+                </div>
+
+                <t t-call="car_rental.portal_management_nav">
+                    <t t-set="active_tab" t-value="'dashboard'"/>
+                </t>
+
+                <!-- Balanced 3x2 KPI Grid -->
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6 col-lg-4">
+                        <a href="/my/management/contracts" class="text-decoration-none">
+                            <div class="cr-kpi-card p-3 h-100">
+                                <div class="cr-kpi-label mb-1">Active Rental Contracts</div>
+                                <div class="cr-kpi-value"><t t-esc="active_contracts_count"/></div>
+                                <div class="cr-kpi-sub mt-1">
+                                    <t t-esc="ongoing_contracts_count"/> ongoing · <t t-esc="confirmed_contracts_count"/> confirmed
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-sm-6 col-lg-4">
+                        <a href="/my/management/payments" class="text-decoration-none">
+                            <div class="cr-kpi-card p-3 h-100">
+                                <div class="cr-kpi-label mb-1">Confirmed Rental Paid</div>
+                                <div class="cr-kpi-value">
+                                    <t t-out="total_contract_paid" t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </div>
+                                <div class="cr-kpi-sub mt-1"><t t-esc="payments_count"/> total transactions</div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-sm-6 col-lg-4">
+                        <a href="/my/management/contracts" class="text-decoration-none">
+                            <div class="cr-kpi-card cr-kpi-muted p-3 h-100">
+                                <div class="cr-kpi-label mb-1">Remaining Contract Balance</div>
+                                <div class="cr-kpi-value">
+                                    <t t-out="total_contract_remaining" t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </div>
+                                <div class="cr-kpi-sub mt-1">Across active contracts</div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-sm-6 col-lg-4">
+                        <a href="/my/management/tenants" class="text-decoration-none">
+                            <div class="cr-kpi-card cr-kpi-muted p-3 h-100">
+                                <div class="cr-kpi-label mb-1">Active Tenants</div>
+                                <div class="cr-kpi-value"><t t-esc="active_tenants_count"/></div>
+                                <div class="cr-kpi-sub mt-1">Currently renting or reserved</div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-sm-6 col-lg-4">
+                        <a href="/my/management/maintenance" class="text-decoration-none">
+                            <div class="cr-kpi-card p-3 h-100">
+                                <div class="cr-kpi-label mb-1">Maintenance Requests</div>
+                                <div class="cr-kpi-value"><t t-esc="maintenance_total_count"/></div>
+                                <div class="cr-kpi-sub mt-1"><t t-esc="maintenance_open_count"/> open / in progress</div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-sm-6 col-lg-4">
+                        <a href="/my/management/maintenance-payments" class="text-decoration-none">
+                            <div class="cr-kpi-card cr-kpi-muted p-3 h-100">
+                                <div class="cr-kpi-label mb-1">Maintenance Expenses</div>
+                                <div class="cr-kpi-value">
+                                    <t t-out="total_maint_expenses" t-options='{"widget": "monetary", "display_currency": default_currency}'/>
+                                </div>
+                                <div class="cr-kpi-sub mt-1">Active maintenance total</div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Summary Tables -->
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="cr-card h-100">
+                            <div class="cr-card-header d-flex justify-content-between align-items-center">
+                                <span>Recent Active Contracts</span>
+                                <a href="/my/management/contracts" class="cr-link small">View All</a>
+                            </div>
+                            <t t-if="recent_contracts">
+                                <div class="table-responsive">
+                                    <table class="table table-hover cr-table mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Contract</th>
+                                                <th>Customer</th>
+                                                <th>Vehicle</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="recent_contracts" t-as="c">
+                                                <tr>
+                                                    <td>
+                                                        <a t-att-href="'/my/management/contracts/%d' % c.id" class="cr-link">
+                                                            <t t-esc="c.name"/>
+                                                        </a>
+                                                    </td>
+                                                    <td><t t-esc="c.customer_id.name or '—'"/></td>
+                                                    <td><t t-esc="c.car_id.name or '—'"/></td>
+                                                    <td>
+                                                        <span t-attf-class="badge #{c.state == 'ongoing' and 'cr-badge-primary' or 'cr-badge-soft'}">
+                                                            <t t-esc="c.state"/>
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </t>
+                            <t t-else="">
+                                <div class="p-3 cr-subtitle">No active contracts found.</div>
+                            </t>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="cr-card h-100">
+                            <div class="cr-card-header d-flex justify-content-between align-items-center">
+                                <span>Recent Maintenance Requests</span>
+                                <a href="/my/management/maintenance" class="cr-link small">View All</a>
+                            </div>
+                            <t t-if="recent_maintenance">
+                                <div class="table-responsive">
+                                    <table class="table table-hover cr-table mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Reference</th>
+                                                <th>Vehicle</th>
+                                                <th>Technician</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="recent_maintenance" t-as="m">
+                                                <tr>
+                                                    <td>
+                                                        <a t-att-href="'/my/management/maintenance/%d' % m.id" class="cr-link">
+                                                            <t t-esc="m.maintenance_reference or ('MR-%d' % m.id)"/>
+                                                        </a>
+                                                    </td>
+                                                    <td><t t-esc="m.vehicle_id.name or '—'"/></td>
+                                                    <td><t t-esc="m.technician_id.name or 'Unassigned'"/></td>
+                                                    <td>
+                                                        <span t-attf-class="badge #{m.state == 'done' and 'cr-badge-primary' or (m.state == 'cancelled' and 'cr-badge-muted' or 'cr-badge-soft')}">
+                                                            <t t-esc="m.state"/>
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </t>
+                            <t t-else="">
+                                <div class="p-3 cr-subtitle">No maintenance requests found.</div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

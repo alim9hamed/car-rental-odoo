@@ -17,7 +17,7 @@ class Contract(models.Model):
     customer_id = fields.Many2one("res.partner", string="Customer")
     agent_id = fields.Many2one(
         "res.users",
-        string="Rental Agent",
+        string="Manager",
         index=True,
     )
     car_id = fields.Many2one(
