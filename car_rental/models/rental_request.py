@@ -119,7 +119,9 @@ class RentalRequest(models.Model):
             if vals.get("status", "pending") != "pending":
                 raise UserError(_("New rental requests must start in pending status."))
             if vals.get("contract_id"):
-                raise UserError(_("New rental requests cannot be linked to a contract."))
+                raise UserError(
+                    _("New rental requests cannot be linked to a contract.")
+                )
             if vals.get("name", "New") == "New":
                 vals["name"] = (
                     self.env["ir.sequence"].next_by_code("car.rental.request") or "New"
@@ -137,9 +139,7 @@ class RentalRequest(models.Model):
             if self._PROTECTED_BOOKING_FIELDS & set(vals) and any(
                 request.status != "pending" for request in self
             ):
-                raise UserError(
-                    _("Only pending rental requests can be modified.")
-                )
+                raise UserError(_("Only pending rental requests can be modified."))
         return super().write(vals)
 
     def unlink(self):
@@ -208,7 +208,7 @@ class RentalRequest(models.Model):
 
         mail_id = template.send_mail(
             self.id,
-            force_send=False,
+            force_send=True,
             email_values={"email_to": customer_email},
         )
         if not mail_id:

@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="homepage_vehicle_cards" name="Homepage Vehicle Cards">
+        <div class="row g-4">
+            <t t-if="vehicles">
+                <t t-foreach="vehicles" t-as="vehicle">
+                    <div class="col-lg-3 col-md-6">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <div class="position-relative">
+                                <img
+                                    t-att-src="'/web/image/fleet.vehicle/%s/image_128' % vehicle.id"
+                                    class="card-img-top"
+                                    alt="Vehicle image"
+                                    style="height: 230px; object-fit: cover;"
+                                />
+                                <span class="badge bg-success position-absolute top-0 end-0 m-3">
+                                    Available
+                                </span>
+                            </div>
+
+                            <div class="card-body d-flex flex-column">
+                                <h4 class="card-title fw-bold">
+                                    <t t-esc="vehicle.name"/>
+                                </h4>
+
+                                <p class="text-muted mb-2">
+                                    <t t-if="vehicle.model_id.brand_id">
+                                        <t t-esc="vehicle.model_id.brand_id.name"/>
+                                    </t>
+                                    <t t-if="vehicle.model_id">
+                                        <t t-esc="vehicle.model_id.name"/>
+                                    </t>
+                                </p>
+
+                                <div class="mb-3">
+                                    <span class="text-muted">
+                                        Daily Rental Rate
+                                    </span>
+                                    <h5 class="fw-bold text-primary mb-0">
+                                        <span
+                                            t-field="vehicle.daily_rental_rate"
+                                            t-options="{
+                                                'widget': 'monetary',
+                                                'display_currency': vehicle.currency_id
+                                            }"/>
+                                        <small class="text-muted fs-6">
+                                            / day
+                                        </small>
+                                    </h5>
+                                </div>
+
+                                <div class="mt-auto">
+                                    <a
+                                        t-att-href="'/vehicles/%s' % vehicle.id"
+                                        class="btn btn-primary w-100">
+                                        View Details
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+
+            <t t-else="">
+                <div class="col-12 text-center py-5">
+                    <h4>No vehicles available right now.</h4>
+                    <p class="text-muted">
+                        Please check again later.
+                    </p>
+                </div>
+            </t>
+        </div>
+    </template>
+
+    <template id="homepage_available_vehicles"
+              inherit_id="website.homepage"
+              name="Homepage Available Vehicles">
+
+        <xpath expr="//div[@id='wrap']" position="inside">
+            <section id="homepage_vehicle_block" class="container py-5">
+                <div class="text-center mb-5">
+                    <span class="text-primary fw-semibold text-uppercase">
+                        Available Vehicles
+                    </span>
+                    <h2 class="display-5 fw-bold mt-2">
+                        Choose Your Vehicle
+                    </h2>
+                    <p class="text-muted lead">
+                        Explore our available vehicles for your next journey.
+                    </p>
+                </div>
+
+                <div id="homepage_vehicle_cards" class="homepage_vehicle_cards">
+                    <div class="text-center py-5">
+                        Loading available vehicles...
+                    </div>
+                </div>
+            </section>
+
+            <script><![CDATA[
+                (async function () {
+                    const block = document.getElementById('homepage_vehicle_block');
+                    const banner = document.querySelector('#wrap section.s_cover');
+                    const container = document.getElementById('homepage_vehicle_cards');
+
+                    if (block && banner) {
+                        banner.insertAdjacentElement('afterend', block);
+                    }
+
+                    if (!container) {
+                        return;
+                    }
+
+                    try {
+                        const response = await fetch('/homepage/vehicles');
+                        if (!response.ok) {
+                            throw new Error('Vehicle request failed: ' + response.status);
+                        }
+                        container.innerHTML = await response.text();
+                    } catch (error) {
+                        console.error(error);
+                        container.innerHTML =
+                            '<div class="alert alert-danger">Unable to load available vehicles.</div>';
+                    }
+                })();
+            ]]></script>
+        </xpath>
+
+    </template>
+
+</odoo>
