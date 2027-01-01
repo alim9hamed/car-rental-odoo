@@ -45,7 +45,7 @@ class ContractAllocation(models.Model):
     def _sync_reserved_allocation(self):
         """Keep the reserved allocation synced if vehicle or dates change before handover."""
         service = self.env["car_rental.availability"]
-        for contract in self.filtered(lambda c: c.state == "confirmed"):
+        for contract in self.filtered(lambda c: c.state in ("draft", "confirmed")):
             line = contract.vehicle_line_ids.filtered(lambda l: l.state == "reserved")[
                 :1
             ]

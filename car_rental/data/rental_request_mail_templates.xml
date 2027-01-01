@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Approval & Booking Confirmation Email Template -->
+        <record id="mail_template_rental_request_approved" model="mail.template">
+            <field name="name">Car Rental: Request Approved &amp; Booking Confirmation</field>
+            <field name="model_id" ref="car_rental.model_car_rental_request"/>
+            <field name="subject">Booking Confirmed - {{ object.contract_id.name or object.name }}</field>
+            <field name="email_from">{{ (object.contract_id.company_id.email_formatted or user.company_id.email_formatted or user.email_formatted) }}</field>
+            <field name="email_to">{{ object.customer_id.email or '' }}</field>
+            <field name="lang">{{ object.customer_id.lang }}</field>
+            <field name="auto_delete" eval="False"/>
+            <field name="body_html" type="html">
+                <div style="margin: 0; padding: 0; font-family: Arial, sans-serif; font-size: 14px; color: #333333; line-height: 1.6;">
+                    <t t-set="company" t-value="object.contract_id.company_id or user.company_id"/>
+                    <t t-set="currency" t-value="object.contract_id.currency_id or company.currency_id"/>
+                    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 640px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 6px; overflow: hidden;">
+                        <tr>
+                            <td style="background-color: #1f2937; color: #ffffff; padding: 20px 24px;">
+                                <h2 style="margin: 0; font-size: 20px; font-weight: 600;">
+                                    Rental Booking Confirmed
+                                </h2>
+                                <p style="margin: 6px 0 0 0; font-size: 13px; color: #d1d5db;">
+                                    <t t-out="company.name or 'Car Rental'"/>
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 24px;">
+                                <p style="margin: 0 0 14px 0;">
+                                    Dear <strong t-out="object.customer_id.name or 'Customer'"/>,
+                                </p>
+                                <p style="margin: 0 0 18px 0;">
+                                    Great news! Your car rental request <strong t-out="object.name"/> has been approved, and your vehicle has been reserved. Below are your booking details:
+                                </p>
+
+                                <table border="0" cellpadding="8" cellspacing="0" width="100%" style="border-collapse: collapse; border: 1px solid #e5e7eb; margin-bottom: 18px; font-size: 13px;">
+                                    <tr style="background-color: #f9fafb;">
+                                        <td colspan="2" style="border-bottom: 1px solid #e5e7eb; font-weight: 600; color: #111827;">
+                                            Booking Summary
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="width: 40%; border-bottom: 1px solid #e5e7eb; color: #6b7280;">Contract Reference</td>
+                                        <td style="border-bottom: 1px solid #e5e7eb; font-weight: 600;">
+                                            <t t-out="object.contract_id.name or 'N/A'"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border-bottom: 1px solid #e5e7eb; color: #6b7280;">Request Reference</td>
+                                        <td style="border-bottom: 1px solid #e5e7eb;">
+                                            <t t-out="object.name"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border-bottom: 1px solid #e5e7eb; color: #6b7280;">Rental Start Date</td>
+                                        <td style="border-bottom: 1px solid #e5e7eb;">
+                                            <t t-out="format_date(object.start_date)"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border-bottom: 1px solid #e5e7eb; color: #6b7280;">Rental End Date</td>
+                                        <td style="border-bottom: 1px solid #e5e7eb;">
+                                            <t t-out="format_date(object.end_date)"/>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="object.contract_id">
+                                        <td style="border-bottom: 1px solid #e5e7eb; color: #6b7280;">Duration</td>
+                                        <td style="border-bottom: 1px solid #e5e7eb;">
+                                            <t t-out="object.contract_id.period"/> day(s)
+                                        </td>
+                                    </tr>
+                                    <tr t-if="object.contract_id and currency">
+                                        <td style="color: #6b7280;">Estimated Total</td>
+                                        <td style="font-weight: 600;">
+                                            <t t-out="format_amount(object.contract_id.amount, currency)"/>
+                                        </td>
+                                    </tr>
+                                </table>
+
+                                <table border="0" cellpadding="8" cellspacing="0" width="100%" style="border-collapse: collapse; border: 1px solid #e5e7eb; margin-bottom: 18px; font-size: 13px;">
+                                    <tr style="background-color: #f9fafb;">
+                                        <td colspan="2" style="border-bottom: 1px solid #e5e7eb; font-weight: 600; color: #111827;">
+                                            Vehicle Details
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="width: 40%; border-bottom: 1px solid #e5e7eb; color: #6b7280;">Vehicle</td>
+                                        <td style="border-bottom: 1px solid #e5e7eb; font-weight: 600;">
+                                            <t t-out="object.vehicle_id.display_name"/>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="object.vehicle_id.license_plate">
+                                        <td style="border-bottom: 1px solid #e5e7eb; color: #6b7280;">License Plate</td>
+                                        <td style="border-bottom: 1px solid #e5e7eb;">
+                                            <t t-out="object.vehicle_id.license_plate"/>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="object.vehicle_id.model_year">
+                                        <td style="border-bottom: 1px solid #e5e7eb; color: #6b7280;">Model Year</td>
+                                        <td style="border-bottom: 1px solid #e5e7eb;">
+                                            <t t-out="object.vehicle_id.model_year"/>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="object.vehicle_id.color">
+                                        <td style="border-bottom: 1px solid #e5e7eb; color: #6b7280;">Color</td>
+                                        <td style="border-bottom: 1px solid #e5e7eb;">
+                                            <t t-out="object.vehicle_id.color"/>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="object.vehicle_id.transmission">
+                                        <td style="border-bottom: 1px solid #e5e7eb; color: #6b7280;">Transmission</td>
+                                        <td style="border-bottom: 1px solid #e5e7eb;">
+                                            <t t-out="object.vehicle_id.transmission.replace('_', ' ').title()"/>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="object.vehicle_id.fuel_type">
+                                        <td style="border-bottom: 1px solid #e5e7eb; color: #6b7280;">Fuel Type</td>
+                                        <td style="border-bottom: 1px solid #e5e7eb;">
+                                            <t t-out="object.vehicle_id.fuel_type.replace('_', ' ').title()"/>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="object.vehicle_id.seats">
+                                        <td style="border-bottom: 1px solid #e5e7eb; color: #6b7280;">Seats</td>
+                                        <td style="border-bottom: 1px solid #e5e7eb;">
+                                            <t t-out="object.vehicle_id.seats"/>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="object.vehicle_id.daily_rental_rate and currency">
+                                        <td style="color: #6b7280;">Daily Rate</td>
+                                        <td>
+                                            <t t-out="format_amount(object.vehicle_id.daily_rental_rate, currency)"/>
+                                        </td>
+                                    </tr>
+                                </table>
+
+                                <div t-if="object.notes" style="background-color: #f9fafb; border-left: 3px solid #1f2937; padding: 12px 14px; margin-bottom: 18px; font-size: 13px;">
+                                    <strong>Notes:</strong><br/>
+                                    <span t-out="object.notes"/>
+                                </div>
+
+                                <p style="margin: 0 0 12px 0;">
+                                    Please bring a valid driver's license and identification when picking up your vehicle. If you have any questions or need to adjust your booking, please contact us and quote your contract reference.
+                                </p>
+                                <p style="margin: 18px 0 0 0;">
+                                    Best regards,<br/>
+                                    <strong t-out="company.name or 'Car Rental Team'"/>
+                                </p>
+                            </td>
+                        </tr>
+                        <tr t-if="company.email or company.phone">
+                            <td style="background-color: #f9fafb; border-top: 1px solid #e5e7eb; padding: 14px 24px; font-size: 12px; color: #6b7280; text-align: center;">
+                                <t t-if="company.email">
+                                    Email: <t t-out="company.email"/>
+                                </t>
+                                <t t-if="company.email and company.phone"> | </t>
+                                <t t-if="company.phone">
+                                    Phone: <t t-out="company.phone"/>
+                                </t>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </field>
+        </record>
+
+        <!-- Rejection Notification Email Template -->
+        <record id="mail_template_rental_request_rejected" model="mail.template">
+            <field name="name">Car Rental: Request Rejected</field>
+            <field name="model_id" ref="car_rental.model_car_rental_request"/>
+            <field name="subject">Rental Request Update - {{ object.name }}</field>
+            <field name="email_from">{{ (user.company_id.email_formatted or user.email_formatted) }}</field>
+            <field name="email_to">{{ object.customer_id.email or '' }}</field>
+            <field name="lang">{{ object.customer_id.lang }}</field>
+            <field name="auto_delete" eval="False"/>
+            <field name="body_html" type="html">
+                <div style="margin: 0; padding: 0; font-family: Arial, sans-serif; font-size: 14px; color: #333333; line-height: 1.6;">
+                    <t t-set="company" t-value="user.company_id"/>
+                    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 640px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 6px; overflow: hidden;">
+                        <tr>
+                            <td style="background-color: #1f2937; color: #ffffff; padding: 20px 24px;">
+                                <h2 style="margin: 0; font-size: 20px; font-weight: 600;">
+                                    Rental Request Update
+                                </h2>
+                                <p style="margin: 6px 0 0 0; font-size: 13px; color: #d1d5db;">
+                                    <t t-out="company.name or 'Car Rental'"/>
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 24px;">
+                                <p style="margin: 0 0 14px 0;">
+                                    Dear <strong t-out="object.customer_id.name or 'Customer'"/>,
+                                </p>
+                                <p style="margin: 0 0 18px 0;">
+                                    Thank you for your interest in renting with us. After reviewing your rental request <strong t-out="object.name"/>, we regret to inform you that we are unable to approve it at this time.
+                                </p>
+
+                                <table border="0" cellpadding="8" cellspacing="0" width="100%" style="border-collapse: collapse; border: 1px solid #e5e7eb; margin-bottom: 18px; font-size: 13px;">
+                                    <tr style="background-color: #f9fafb;">
+                                        <td colspan="2" style="border-bottom: 1px solid #e5e7eb; font-weight: 600; color: #111827;">
+                                            Request Summary
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="width: 40%; border-bottom: 1px solid #e5e7eb; color: #6b7280;">Request Reference</td>
+                                        <td style="border-bottom: 1px solid #e5e7eb; font-weight: 600;">
+                                            <t t-out="object.name"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border-bottom: 1px solid #e5e7eb; color: #6b7280;">Requested Vehicle</td>
+                                        <td style="border-bottom: 1px solid #e5e7eb;">
+                                            <t t-out="object.vehicle_id.display_name"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border-bottom: 1px solid #e5e7eb; color: #6b7280;">Requested Start Date</td>
+                                        <td style="border-bottom: 1px solid #e5e7eb;">
+                                            <t t-out="format_date(object.start_date)"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="color: #6b7280;">Requested End Date</td>
+                                        <td>
+                                            <t t-out="format_date(object.end_date)"/>
+                                        </td>
+                                    </tr>
+                                </table>
+
+                                <div style="background-color: #fef2f2; border-left: 3px solid #dc2626; padding: 12px 14px; margin-bottom: 18px; font-size: 13px; color: #7f1d1d;">
+                                    <strong>Reason for Rejection:</strong><br/>
+                                    <span t-out="object.rejection_reason"/>
+                                </div>
+
+                                <p style="margin: 0 0 12px 0;">
+                                    We welcome you to submit another request for alternative dates or browse our other available vehicles. Please feel free to contact us if you have any questions or need assistance.
+                                </p>
+                                <p style="margin: 18px 0 0 0;">
+                                    Best regards,<br/>
+                                    <strong t-out="company.name or 'Car Rental Team'"/>
+                                </p>
+                            </td>
+                        </tr>
+                        <tr t-if="company.email or company.phone">
+                            <td style="background-color: #f9fafb; border-top: 1px solid #e5e7eb; padding: 14px 24px; font-size: 12px; color: #6b7280; text-align: center;">
+                                <t t-if="company.email">
+                                    Email: <t t-out="company.email"/>
+                                </t>
+                                <t t-if="company.email and company.phone"> | </t>
+                                <t t-if="company.phone">
+                                    Phone: <t t-out="company.phone"/>
+                                </t>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </field>
+        </record>
+    </data>
+</odoo>

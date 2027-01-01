@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="rental_request_template" name="Rental Request">
+        <t t-call="website.layout">
+            <div id="wrap" class="oe_structure">
+                <section class="container py-5">
+                    <div class="row justify-content-center">
+                        <div class="col-lg-8">
+                            <a href="/vehicles" class="text-decoration-none text-muted d-inline-block mb-4">
+                                <i class="fa fa-arrow-left me-2"/>
+                                Back to Vehicles
+                            </a>
+
+                            <t t-if="success">
+                                <div class="card border-0 shadow-sm">
+                                    <div class="card-body text-center p-5">
+                                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-success bg-opacity-10 text-success mb-3"
+                                              style="width: 72px; height: 72px;">
+                                            <i class="fa fa-check fa-2x"/>
+                                        </span>
+                                        <h2 class="fw-bold">Rental Request Submitted</h2>
+                                        <p class="text-muted mb-2">
+                                            Your request has been received and is waiting for staff review.
+                                        </p>
+                                        <p class="mb-4">
+                                            Request reference:
+                                            <strong><t t-esc="request_ref"/></strong>
+                                        </p>
+                                        <a href="/vehicles" class="btn btn-primary">Browse More Vehicles</a>
+                                    </div>
+                                </div>
+                            </t>
+
+                            <t t-else="">
+                                <h1 class="fw-bold mb-2">Rental Request</h1>
+                                <p class="text-muted mb-4">
+                                    Complete the form and our team will review your request.
+                                </p>
+
+                                <div t-if="error" class="alert alert-danger" role="alert">
+                                    <t t-esc="error"/>
+                                </div>
+
+                                <form action="/rental-request" method="post" class="card border-0 shadow-sm">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <div class="card-body p-4">
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label for="name" class="form-label">Full Name *</label>
+                                                <input id="name" name="name" type="text" class="form-control"
+                                                       required="required" t-att-value="form_data.get('name', '')"/>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="email" class="form-label">Email *</label>
+                                                <input id="email" name="email" type="email" class="form-control"
+                                                       required="required" t-att-value="form_data.get('email', '')"/>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="phone" class="form-label">Phone</label>
+                                                <input id="phone" name="phone" type="tel" class="form-control"
+                                                       t-att-value="form_data.get('phone', '')"/>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="vehicle_id" class="form-label">Vehicle *</label>
+                                                <select id="vehicle_id" name="vehicle_id" class="form-select" required="required">
+                                                    <option value="">Select an available vehicle</option>
+                                                    <t t-foreach="available_vehicles" t-as="vehicle">
+                                                        <option t-att-value="vehicle.id"
+                                                                t-att-selected="vehicle.id == selected_vehicle.id if selected_vehicle else False">
+                                                            <t t-esc="vehicle.display_name"/>
+                                                        </option>
+                                                    </t>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="start_date" class="form-label">Rental Start *</label>
+                                                <input id="start_date" name="start_date" type="date" class="form-control"
+                                                       required="required" t-att-value="form_data.get('start_date', '')"/>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="end_date" class="form-label">Rental End *</label>
+                                                <input id="end_date" name="end_date" type="date" class="form-control"
+                                                       required="required" t-att-value="form_data.get('end_date', '')"/>
+                                            </div>
+                                            <div class="col-12">
+                                                <label for="notes" class="form-label">Notes</label>
+                                                <textarea id="notes" name="notes" rows="4" class="form-control"
+                                                          placeholder="Tell us about any special requirements"><t t-esc="form_data.get('notes', '')"/></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="card-footer bg-white border-0 p-4 pt-0">
+                                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                                            Submit Rental Request
+                                        </button>
+                                    </div>
+                                </form>
+                            </t>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </t>
+    </template>
+</odoo>
