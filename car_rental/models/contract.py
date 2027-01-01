@@ -171,6 +171,12 @@ class Contract(models.Model):
                 closed_by=self.env.user.id,
                 closed_at=fields.Datetime.now(),
             )
+        if vals.get("state") == "cancelled":
+            vals = dict(
+                vals,
+                cancelled_by=self.env.user.id,
+                cancelled_at=fields.Datetime.now(),
+            )
         to_confirm = (
             self.filtered(lambda c: c.state != "confirmed")
             if vals.get("state") == "confirmed"

@@ -22,12 +22,17 @@
                         type="object"
                         class="btn-primary"
                         invisible="state != 'ongoing'"/>
+                <button name="action_close"
+                        string="Close Contract"
+                        type="object"
+                        class="btn-primary"
+                        invisible="state != 'returned'"/>
                 <button name="action_open_swap_wizard"
                         string="Swap Vehicle"
                         type="object"
                         class="btn-secondary"
                         invisible="state != 'ongoing'"/>
-                <button name="action_cancel"
+                <button name="action_open_cancel_wizard"
                         string="Cancel"
                         type="object"
                         invisible="state not in ('draft', 'confirmed')"/>

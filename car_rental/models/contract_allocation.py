@@ -79,6 +79,25 @@ class ContractAllocation(models.Model):
     def action_cancel(self):
         self.write({"state": "cancelled"})
 
+    def action_open_cancel_wizard(self):
+        self.ensure_one()
+        if self.state not in ("draft", "confirmed"):
+            raise UserError(_("Only draft or confirmed contracts can be cancelled."))
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Cancel Contract"),
+            "res_model": "rental.contract.cancel.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_contract_id": self.id},
+        }
+
+    def action_close(self):
+        self.ensure_one()
+        if self.state != "returned":
+            raise UserError(_("Only returned contracts can be closed."))
+        self.write({"state": "closed"})
+
     def action_open_swap_wizard(self):
         self.ensure_one()
         return {
