@@ -257,6 +257,19 @@
         <field name="groups" eval="[(4, ref('group_contract_manager'))]"/>
     </record>
 
+    <record id="allocation_user_rule" model="ir.rule">
+        <field name="name">Allocation User: Assigned Contract Allocations</field>
+        <field name="model_id" ref="model_car_rental_contract_vehicle_line"/>
+        <field name="domain_force">[('contract_id.agent_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_allocation_user'))]"/>
+    </record>
+    <record id="allocation_manager_rule" model="ir.rule">
+        <field name="name">Allocation Manager: All Allocations</field>
+        <field name="model_id" ref="model_car_rental_contract_vehicle_line"/>
+        <field name="domain_force">[]</field>
+        <field name="groups" eval="[(4, ref('group_allocation_manager'))]"/>
+    </record>
+
     <record id="payment_user_rule" model="ir.rule">
         <field name="name">Payment User: Payments for Assigned Contracts</field>
         <field name="model_id" ref="model_car_rental_payment"/>
@@ -284,9 +297,9 @@
     </record>
 
     <record id="maintenance_user_rule" model="ir.rule">
-        <field name="name">Maintenance User: Assigned Rental Vehicles</field>
+        <field name="name">Maintenance User: Own or Assigned Maintenance</field>
         <field name="model_id" ref="fleet.model_fleet_vehicle_log_services"/>
-        <field name="domain_force">['|', ('vehicle_id.is_rental_vehicle', '=', False), ('agent_id', '=', user.id)]</field>
+        <field name="domain_force">['|', '|', '|', ('vehicle_id.is_rental_vehicle', '=', False), ('create_uid', '=', user.id), ('agent_id', '=', user.id), ('technician_id', '=', user.id)]</field>
         <field name="groups" eval="[(4, ref('group_maintenance_user'))]"/>
     </record>
     <record id="maintenance_manager_rule" model="ir.rule">
