@@ -39,9 +39,6 @@ class Payment(models.Model):
     amount = fields.Monetary(
         string='Amount',
         currency_field='currency_id',
-        related='contract_id.amount',
-        store=True,
-        readonly=True,
         required=True
     )
     customer_id = fields.Many2one(
@@ -177,6 +174,23 @@ class Payment(models.Model):
             if payment.amount <= 0:
                 raise ValidationError(
                     'Payment amount must be greater than zero.'
+                )
+
+    @api.constrains('state', 'amount', 'contract_id')
+    def _check_confirmed_payment_total(self):
+        for payment in self.filtered(lambda p: p.state == 'confirmed'):
+            contract_total = (
+                payment.contract_id.final_amount
+                or payment.contract_id.amount
+            )
+            confirmed_total = sum(
+                payment.contract_id.payment_ids.filtered(
+                    lambda p: p.state == 'confirmed'
+                ).mapped('amount')
+            )
+            if confirmed_total > contract_total:
+                raise ValidationError(
+                    'Confirmed payments cannot exceed the contract total.'
                 )
 
     def action_confirm(self):

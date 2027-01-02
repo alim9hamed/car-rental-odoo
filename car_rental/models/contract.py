@@ -42,6 +42,7 @@ class Contract(models.Model):
         currency_field="currency_id",
         readonly=True,
         compute="_compute_total_rental_amount",
+        store=True,  # add this
     )
     state = fields.Selection(
         [
@@ -57,7 +58,11 @@ class Contract(models.Model):
         tracking=True,
     )
     remaining_amount = fields.Monetary(
-        string="Remaining Amount", currency_field="currency_id", required=True
+        string="Remaining Amount",
+        currency_field="currency_id",
+        compute="_compute_paid_and_remaining_amount",
+        store=True,
+        readonly=True,
     )
     notes = fields.Text(string="Notes")
     return_notes = fields.Text(string="Notes on the state of return")
@@ -75,19 +80,28 @@ class Contract(models.Model):
     daily_rental_rate = fields.Monetary(
         string="Daily Rate", related="car_id.daily_rental_rate", readonly=True
     )
-    Discount = fields.Integer(string="Discount", readonly=True)
-    refundable_security_deposit = fields.Integer(
-        string="Refundable Security Deposit", readonly=True
+    Discount = fields.Integer(string="Discount")
+    refundable_security_deposit = fields.Integer(string="Refundable Security Deposit")
+    final_amount = fields.Monetary(
+        string="Final Amount",
+        currency_field="currency_id",
+        compute="_compute_final_amount",
+        store=True,
+        readonly=True,
     )
-    final_amount = fields.Integer(string="Final Amount", readonly=True)
-    paid_amount = fields.Integer(string="Paid Amount")
-    # payment_ids = fields.One2many(
-    #     "car_rental.payment",
-    #     "contract_id",
-    #     string="Payments",
-    #     readonly=True,
-    #     related="contract_id.car_id",
-    # )
+    paid_amount = fields.Monetary(
+        string="Paid Amount",
+        currency_field="currency_id",
+        compute="_compute_paid_and_remaining_amount",
+        store=True,
+        readonly=True,
+    )
+    payment_ids = fields.One2many(
+        "car_rental.payment",
+        "contract_id",
+        string="Payments",
+        readonly=True,
+    )
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -115,6 +129,16 @@ class Contract(models.Model):
         for record in self:
             record.amount = record.car_id.daily_rental_rate * record.period
 
+    @api.depends("amount", "extra_charges", "Discount")
+    def _compute_final_amount(self):
+        for record in self:
+            record.final_amount = max(
+                (record.amount or 0.0)
+                + (record.extra_charges or 0.0)
+                - (record.Discount or 0.0),
+                0.0,
+            )
+
     @api.depends("start_date", "end_date")
     def _compute_period(self):
         for record in self:
@@ -122,6 +146,21 @@ class Contract(models.Model):
                 record.period = (record.end_date - record.start_date).days
             else:
                 record.period = 0
+
+    @api.depends(
+        "payment_ids.amount",
+        "payment_ids.state",
+        "final_amount",
+        "amount",
+    )
+    def _compute_paid_and_remaining_amount(self):
+        for record in self:
+            confirmed_payments = record.payment_ids.filtered(
+                lambda payment: payment.state == "confirmed"
+            )
+            record.paid_amount = sum(confirmed_payments.mapped("amount"))
+            contract_total = record.final_amount or record.amount
+            record.remaining_amount = max(contract_total - record.paid_amount, 0.0)
 
     @api.constrains("car_id", "start_date", "end_date", "state")
     def _check_vehicle_availability(self):
@@ -148,9 +187,8 @@ class Contract(models.Model):
                 )
 
     def write(self, vals):
-        if (
-            "agent_id" in vals
-            and not self.env.user.has_group("car_rental.group_contract_manager")
+        if "agent_id" in vals and not self.env.user.has_group(
+            "car_rental.group_contract_manager"
         ):
             raise AccessError("Only a Contract Manager can reassign a rental agent.")
         if vals.get("state") == "returned":
