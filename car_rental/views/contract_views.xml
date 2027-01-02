@@ -64,6 +64,7 @@
                             <field name="Discount" />
                             <field name="extra_charges" readonly="1" />
                             <field name="refundable_security_deposit" />
+                            <field name="remaining_deposit" />
                             <field name="final_amount" />
                             <field name="paid_amount" readonly="1" />
                             <field name="currency_id" invisible="1" />

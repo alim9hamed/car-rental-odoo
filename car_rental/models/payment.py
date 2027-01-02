@@ -176,22 +176,37 @@ class Payment(models.Model):
                     'Payment amount must be greater than zero.'
                 )
 
-    @api.constrains('state', 'amount', 'contract_id')
+    @api.constrains('state', 'amount', 'contract_id', 'payment_type')
     def _check_confirmed_payment_total(self):
         for payment in self.filtered(lambda p: p.state == 'confirmed'):
-            contract_total = (
-                payment.contract_id.final_amount
-                or payment.contract_id.amount
+            confirmed_payments = payment.contract_id.payment_ids.filtered(
+                lambda p: p.state == 'confirmed'
             )
-            confirmed_total = sum(
-                payment.contract_id.payment_ids.filtered(
-                    lambda p: p.state == 'confirmed'
-                ).mapped('amount')
-            )
-            if confirmed_total > contract_total:
-                raise ValidationError(
-                    'Confirmed payments cannot exceed the contract total.'
+            if payment.payment_type == 'deposit':
+                deposit_total = payment.contract_id.refundable_security_deposit or 0.0
+                confirmed_deposit = sum(
+                    confirmed_payments.filtered(
+                        lambda p: p.payment_type == 'deposit'
+                    ).mapped('amount')
                 )
+                if confirmed_deposit > deposit_total:
+                    raise ValidationError(
+                        'Confirmed deposit payments cannot exceed the refundable security deposit.'
+                    )
+            else:
+                contract_total = (
+                    payment.contract_id.final_amount
+                    or payment.contract_id.amount
+                )
+                confirmed_rental = sum(
+                    confirmed_payments.filtered(
+                        lambda p: p.payment_type != 'deposit'
+                    ).mapped('amount')
+                )
+                if confirmed_rental > contract_total:
+                    raise ValidationError(
+                        'Confirmed payments cannot exceed the contract total.'
+                    )
 
     def action_confirm(self):
      for payment in self:
@@ -200,7 +215,12 @@ class Payment(models.Model):
                 'Only draft payments can be confirmed.'
             )
 
-        if payment.amount > payment.contract_id.remaining_amount:
+        if payment.payment_type == 'deposit':
+            if payment.amount > payment.contract_id.remaining_deposit:
+                raise UserError(
+                    'This deposit payment exceeds the remaining security deposit.'
+                )
+        elif payment.amount > payment.contract_id.remaining_amount:
             raise UserError(
                 'This payment exceeds the remaining contract amount.'
             )

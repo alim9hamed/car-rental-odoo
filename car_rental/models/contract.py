@@ -82,6 +82,13 @@ class Contract(models.Model):
     )
     Discount = fields.Integer(string="Discount")
     refundable_security_deposit = fields.Integer(string="Refundable Security Deposit")
+    remaining_deposit = fields.Monetary(
+        string="Remaining Deposit",
+        currency_field="currency_id",
+        compute="_compute_paid_and_remaining_amount",
+        store=True,
+        readonly=True,
+    )
     final_amount = fields.Monetary(
         string="Final Amount",
         currency_field="currency_id",
@@ -150,17 +157,30 @@ class Contract(models.Model):
     @api.depends(
         "payment_ids.amount",
         "payment_ids.state",
+        "payment_ids.payment_type",
         "final_amount",
         "amount",
+        "refundable_security_deposit",
     )
     def _compute_paid_and_remaining_amount(self):
         for record in self:
             confirmed_payments = record.payment_ids.filtered(
                 lambda payment: payment.state == "confirmed"
             )
-            record.paid_amount = sum(confirmed_payments.mapped("amount"))
+            rental_payments = confirmed_payments.filtered(
+                lambda payment: payment.payment_type != "deposit"
+            )
+            deposit_payments = confirmed_payments.filtered(
+                lambda payment: payment.payment_type == "deposit"
+            )
+            record.paid_amount = sum(rental_payments.mapped("amount"))
             contract_total = record.final_amount or record.amount
             record.remaining_amount = max(contract_total - record.paid_amount, 0.0)
+            record.remaining_deposit = max(
+                (record.refundable_security_deposit or 0.0)
+                - sum(deposit_payments.mapped("amount")),
+                0.0,
+            )
 
     @api.constrains("car_id", "start_date", "end_date", "state")
     def _check_vehicle_availability(self):
