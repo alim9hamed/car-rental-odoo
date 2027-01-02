@@ -37,7 +37,7 @@
             <form string="Rental Contract">
                 <header>
                     <field name="state" widget="statusbar" readonly="1"
-                        statusbar_visible="draft,confirmed,ongoing,returned,closed,cancelled" />
+                        statusbar_visible="draft,confirmed,ongoing,returned,closed" />
                 </header>
                 <sheet>
                     <div class="oe_title">
@@ -57,8 +57,7 @@
                             <field name="period" />
                         </group>
                         <group string="FINANCIAL INFORMATION">
-                            <field name="actual_return_date"
-                                invisible="state not in ('ongoing', 'returned', 'closed')" />
+                            <field name="actual_return_date" invisible="state not in ('ongoing', 'returned', 'closed')" />
                             <field name="daily_rental_rate" />
                             <field name="amount" />
                             <field name="Discount" />

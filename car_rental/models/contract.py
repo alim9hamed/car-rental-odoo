@@ -50,7 +50,6 @@ class Contract(models.Model):
             ("ongoing", "Ongoing"),
             ("returned", "Returned"),
             ("closed", "Closed"),
-            ("cancelled", "Cancell"),
         ],
         string="Contract State",
         default="draft",
@@ -81,13 +80,7 @@ class Contract(models.Model):
     )
     final_amount = fields.Integer(string="Final Amount", readonly=True)
     paid_amount = fields.Integer(string="Paid Amount")
-    # payment_ids = fields.One2many(
-    #     "car_rental.payment",
-    #     "contract_id",
-    #     string="Payments",
-    #     readonly=True,
-    #     related="contract_id.car_id",
-    # )
+    
 
     @api.model_create_multi
     def create(self, vals_list):
